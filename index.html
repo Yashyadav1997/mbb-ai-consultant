@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MBB AI Consultant — Structured Problem Solving, Guesstimates &amp; Case Practice</title>
+<meta name="description" content="A McKinsey/BCG/Bain-style structured problem-solving method, framework library, and guesstimate practice — plus three live AI agents (strategy memo, guesstimate coach, case interview coach) powered directly by your own Claude API key. No backend, open source, runs entirely in your browser." />
+<style>
+/* =====================================================================
+   Design system — same "quiet, expensive memo" language as the reports
+   this tool generates: system fonts only, no gradients/emoji/shadows.
+   ===================================================================== */
+:root {
+  --ink: #16233d; --body: #2b2b2b; --muted: #6b6f76; --paper: #faf9f6;
+  --panel: #ffffff; --line: #e1ded5; --line-strong: #c9c5b8;
+  --accent: #8a6d3b; --accent-ink: #5a4626; --confirm: #2f6f5e; --reject: #9a3b32; --tag-bg: #eee9df;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  --max-w: 960px;
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px; --space-6: 64px; --space-7: 96px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--body);
+  font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-ink); }
+.wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--space-4); }
+h1, h2, h3 { font-family: var(--font-serif); color: var(--ink); font-weight: 500; }
+code, pre { font-family: var(--font-mono); }
+
+/* ---------- Nav ---------- */
+nav.topnav {
+  position: sticky; top: 0; z-index: 50; background: rgba(250,249,246,0.92);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+}
+nav.topnav .inner {
+  max-width: var(--max-w); margin: 0 auto; padding: var(--space-3) var(--space-4);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);
+}
+nav.topnav .brand { font-family: var(--font-serif); font-weight: 600; font-size: 17px; color: var(--ink); text-decoration: none; }
+nav.topnav .links { display: flex; gap: var(--space-4); font-size: 13px; flex-wrap: wrap; }
+nav.topnav .links a { color: var(--muted); text-decoration: none; letter-spacing: 0.02em; }
+nav.topnav .links a:hover { color: var(--ink); }
+nav.topnav .links a.cta { color: var(--accent-ink); font-weight: 600; }
+
+/* ---------- Hero ---------- */
+header.hero { padding: var(--space-7) 0 var(--space-6); border-bottom: 1px solid var(--line-strong); }
+header.hero .kicker {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: var(--space-3);
+}
+header.hero h1 { font-size: 42px; line-height: 1.15; margin: 0 0 var(--space-3); max-width: 20ch; }
+header.hero p.lede { font-size: 18px; color: var(--muted); max-width: 60ch; margin: 0 0 var(--space-4); }
+.hero-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.btn {
+  display: inline-block; font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  padding: 10px 18px; border: 1px solid var(--ink); color: var(--ink); background: var(--panel);
+  text-decoration: none; cursor: pointer; border-radius: 2px;
+}
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.accent { border-color: var(--accent); color: var(--accent-ink); }
+.btn:hover { opacity: 0.85; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.small { padding: 6px 12px; font-size: 12px; }
+
+/* ---------- Sections ---------- */
+section.sect { padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+section.sect:last-of-type { border-bottom: none; }
+.sect-head { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4); }
+.sect-head .num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.sect-head h2 { font-size: 24px; margin: 0; }
+.sect-sub { color: var(--muted); font-size: 15px; max-width: 70ch; margin: 0 0 var(--space-5); }
+
+/* ---------- Method steps ---------- */
+.steps { display: grid; gap: var(--space-3); }
+.step {
+  display: grid; grid-template-columns: 64px 1fr; gap: var(--space-3);
+  border: 1px solid var(--line); background: var(--panel); padding: var(--space-4);
+}
+.step .step-n { font-family: var(--font-serif); font-size: 28px; color: var(--accent); }
+.step h3 { font-size: 16px; margin: 0 0 var(--space-2); }
+.step p { font-size: 14px; margin: 0; color: var(--body); }
+
+/* ---------- Framework cards ---------- */
+.fw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); }
+.fw-card { border: 1px solid var(--line); background: var(--panel); padding: var(--space-4); }
+.fw-card .fw-tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--accent-ink); background: var(--tag-bg); padding: 2px 6px; margin-bottom: var(--space-2);
+}
+.fw-card h3 { font-size: 15px; margin: 0 0 var(--space-2); }
+.fw-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+table.lookup { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: var(--space-4); }
+table.lookup th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line-strong); padding: var(--space-2) var(--space-3) var(--space-2) 0; }
+table.lookup td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* ---------- Guesstimate practice ---------- */
+.practice-card { border: 1px solid var(--line); background: var(--panel); padding: var(--space-5); text-align: center; }
+.practice-q { font-family: var(--font-serif); font-size: 21px; color: var(--ink); margin: 0 0 var(--space-4); min-height: 3em; }
+.practice-hint {
+  display: none; text-align: left; border-left: 3px solid var(--accent); background: var(--tag-bg);
+  padding: var(--space-3) var(--space-4); margin: var(--space-4) 0 0; font-size: 14px; color: var(--body);
+}
+.practice-hint.show { display: block; }
+.practice-hint .label { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: var(--space-2); }
+
+/* ---------- Resources ---------- */
+.res-group { margin-bottom: var(--space-5); }
+.res-group h3 { font-size: 15px; margin: 0 0 var(--space-3); }
+.res-group ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.res-group li { margin-bottom: var(--space-2); }
+
+/* ---------- Agent runner ---------- */
+.agent-panel { border: 1px solid var(--line); background: var(--panel); }
+.agent-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.agent-tab {
+  flex: 1; padding: var(--space-3); text-align: center; font-size: 13px; font-weight: 600; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent; background: none; border-left: none; border-right: none; border-top: none;
+  font-family: var(--font-sans);
+}
+.agent-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.agent-body { padding: var(--space-5); }
+.agent-mode-desc { font-size: 14px; color: var(--muted); margin: 0 0 var(--space-4); }
+
+.field-row { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+.field-row label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.field-row input[type=password], .field-row input[type=text], .field-row select, .field-row textarea {
+  font-family: var(--font-sans); font-size: 14px; padding: 10px 12px; border: 1px solid var(--line-strong);
+  background: #fff; color: var(--body); border-radius: 2px;
+}
+.field-row textarea { min-height: 110px; resize: vertical; }
+.key-row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.key-row input { flex: 1; min-width: 220px; }
+.key-note { font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+
+.chat-log { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; max-height: 560px; overflow-y: auto; padding-right: 4px; }
+.msg { max-width: 92%; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.msg.user { align-self: flex-end; background: var(--tag-bg); border-color: var(--line-strong); }
+.msg.assistant { align-self: flex-start; background: var(--panel); }
+.msg.system-note { align-self: center; color: var(--muted); font-size: 12px; font-family: var(--font-mono); border: none; background: none; }
+.msg h1, .msg h2, .msg h3 { font-size: 15px; margin: var(--space-2) 0 var(--space-1); }
+.msg p { margin: 0 0 var(--space-2); }
+.msg ul, .msg ol { margin: 0 0 var(--space-2); padding-left: 20px; }
+.msg strong { color: var(--ink); }
+.msg .report-actions { margin-top: var(--space-3); display: flex; gap: var(--space-2); }
+
+.composer { display: flex; gap: var(--space-2); align-items: flex-end; }
+.composer textarea { flex: 1; }
+.loading-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: pulse 1s infinite ease-in-out; }
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.report-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(22,35,61,0.55); z-index: 100;
+  align-items: center; justify-content: center; padding: var(--space-5);
+}
+.report-overlay.show { display: flex; }
+.report-overlay .frame-wrap { background: #fff; width: 100%; max-width: 920px; height: 88vh; display: flex; flex-direction: column; border: 1px solid var(--line-strong); }
+.report-overlay .frame-head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+.report-overlay iframe { flex: 1; border: none; width: 100%; }
+
+footer.site-footer { padding: var(--space-6) 0 var(--space-7); text-align: center; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 640px) {
+  header.hero h1 { font-size: 30px; }
+  .step { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="inner">
+    <a class="brand" href="#top">MBB&nbsp;AI&nbsp;Consultant</a>
+    <div class="links">
+      <a href="#method">Method</a>
+      <a href="#frameworks">Frameworks</a>
+      <a href="#guesstimates">Guesstimates</a>
+      <a href="#resources">Resources</a>
+      <a class="cta" href="#agent">Run an Agent →</a>
+    </div>
+  </div>
+</nav>
+
+<div id="top"></div>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Structured Problem Solving · Open Source · Runs Entirely In Your Browser</div>
+    <h1>Think like a McKinsey consultant. Verify it like one, too.</h1>
+    <p class="lede">
+      The full MBB structured problem-solving method — issue trees, framework selection, the
+      Pyramid Principle, and the six-step guesstimate approach — written out as a knowledge base
+      you can read, plus three live AI agents that use it: a strategy-memo generator, a guesstimate
+      coach, and a case-interview practice partner. No server, no sign-up — bring your own Claude
+      API key and it runs client-side, from this one file.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#agent">Run an agent now</a>
+      <a class="btn" href="#method">Read the method</a>
+      <a class="btn accent" href="https://github.com/" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section class="sect" id="method">
+  <div class="wrap">
+    <div class="sect-head"><span class="num">01</span><h2>The structured problem-solving method</h2></div>
+    <p class="sect-sub">
+      The classic MBB ("McKinsey/Bain/BCG") method — sometimes called "Bulletproof Problem
+      Solving" — adapted for one-session use. Most of the value is killing two failure modes:
+      solving the wrong problem precisely, and reaching an answer before testing it against
+      evidence. Every step below exists to kill one of those two.
+    </p>
+    <div class="steps">
+      <div class="step"><div class="step-n">01</div><div><h3>Define the problem</h3><p>Pin down a single, specific, answerable decision question — who decides, what they're choosing between, what's explicitly out of scope, and what success looks like. State it as Situation → Complication → Question (SCQA), with a placeholder "Day‑1 answer" to be tested, not trusted.</p></div></div>
+      <div class="step"><div class="step-n">02</div><div><h3>Disaggregate (the issue tree)</h3><p>Break the question into 3–5 branches that are Mutually Exclusive and Collectively Exhaustive (MECE). Use a hypothesis tree (start from a likely answer, test the claims under it) when you already have a hunch, or an issue tree (bottom-up, no presupposed answer) when you genuinely don't.</p></div></div>
+      <div class="step"><div class="step-n">03</div><div><h3>Form hypotheses</h3><p>Write a falsifiable best guess for each branch — specific enough that evidence could prove it wrong. Roll them up into one governing hypothesis: your Day‑1 answer, with an honest confidence level.</p></div></div>
+      <div class="step"><div class="step-n">04</div><div><h3>Prioritize the workplan</h3><p>Not every branch deserves equal effort. Score each by materiality (would a negative result actually flip the recommendation?) and uncertainty, and name the specific analysis that would confirm or kill each hypothesis.</p></div></div>
+      <div class="step"><div class="step-n">05</div><div><h3>Do the analysis</h3><p>Work each branch with whatever evidence is actually available — real facts, known industry benchmarks, and transparent, labeled estimation where data doesn't exist. Every fact needs a stated "so what," not just a number.</p></div></div>
+      <div class="step"><div class="step-n">06</div><div><h3>Synthesize</h3><p>Pull branch conclusions back up with the Pyramid Principle: answer first, then 2–4 grouped arguments, each with its strongest evidence. A rejected branch becomes a named risk or condition, not something hidden.</p></div></div>
+      <div class="step"><div class="step-n">07</div><div><h3>Communicate &amp; drive action</h3><p>Close with the recommendation as a decision (not a theme), named risks each paired with a real mitigation, and a concrete next-90-days plan — the analysis is wasted if nobody acts on it Monday morning.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="frameworks">
+  <div class="wrap">
+    <div class="sect-head"><span class="num">02</span><h2>Framework library</h2></div>
+    <p class="sect-sub">
+      Frameworks aren't the analysis — they're checklists borrowed from problems someone already
+      proved exhaustive, used to populate or sanity-check an issue tree. Pick one or two that fit;
+      don't stack frameworks for their own sake.
+    </p>
+    <div class="fw-grid">
+      <div class="fw-card"><span class="fw-tag">Market attractiveness</span><h3>Five Forces + PESTEL</h3><p>Competitive intensity and profit-pool sustainability; macro tailwinds/headwinds. Use for market entry and industry-attractiveness questions.</p></div>
+      <div class="fw-card"><span class="fw-tag">Right to win</span><h3>3Cs + Capability/Attractiveness</h3><p>Company, Customers, Competitors — plus plotting options on capability vs. market attractiveness to force prioritization.</p></div>
+      <div class="fw-card"><span class="fw-tag">Resource allocation</span><h3>Growth-Share Matrix + Profit Pool</h3><p>Portfolio allocation across business units; mapping where profit (not just revenue) actually concentrates in the value chain.</p></div>
+      <div class="fw-card"><span class="fw-tag">Organization</span><h3>McKinsey 7S</h3><p>Strategy, Structure, Systems, Shared values, Skills, Staff, Style — for execution and post-merger/reorg questions. Usually only 2–3 elements are the real bottleneck.</p></div>
+      <div class="fw-card"><span class="fw-tag">Cost &amp; value</span><h3>Value Chain + Cost/Profit Driver Tree</h3><p>Locate where cost or value is really created; decompose Profit = Revenue − Cost for pricing and cost-reduction questions.</p></div>
+      <div class="fw-card"><span class="fw-tag">Customer</span><h3>Needs-Based Segmentation + JTBD</h3><p>Group by the job the customer is hiring the product to do, not demographics alone — useful when growth has stalled.</p></div>
+      <div class="fw-card"><span class="fw-tag">M&amp;A</span><h3>Strategic / Financial / Execution Deal Screen</h3><p>A deal can fail any one of the three screens and should fail with it — don't let a strong score on one offset a red flag on another.</p></div>
+      <div class="fw-card"><span class="fw-tag">Quick lenses</span><h3>80/20 + Rule of Three + So-What Test</h3><p>Which 20% drives 80% of the effect; never present more than 3 top-level options or arguments; every fact must survive "so what does this mean for the decision."</p></div>
+    </div>
+    <table class="lookup">
+      <thead><tr><th>Problem type</th><th>Primary framework(s)</th></tr></thead>
+      <tbody>
+        <tr><td>Market entry / expansion</td><td>Five Forces, 3Cs, Cost/Profit Driver Tree</td></tr>
+        <tr><td>Growth strategy</td><td>Growth-Share Matrix, Profit Pool, JTBD</td></tr>
+        <tr><td>Cost reduction / turnaround</td><td>Cost Driver Tree, Value Chain, 80/20</td></tr>
+        <tr><td>Pricing</td><td>Profit Pool, Cost/Profit Driver Tree, needs-based segmentation</td></tr>
+        <tr><td>M&amp;A / partnerships</td><td>Deal Screen, 3Cs</td></tr>
+        <tr><td>Org design / post-merger</td><td>7S</td></tr>
+        <tr><td>New product / innovation</td><td>JTBD, 3Cs, Capability/Attractiveness</td></tr>
+        <tr><td>Competitive response</td><td>Five Forces, 3Cs</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sect" id="guesstimates">
+  <div class="wrap">
+    <div class="sect-head"><span class="num">03</span><h2>Guesstimates &amp; market sizing</h2></div>
+    <p class="sect-sub">
+      A guesstimate is the same discipline applied to a single number: <strong>clarify</strong> the
+      exact unit/geography/timeframe → <strong>choose a structure</strong> (top-down, bottom-up,
+      supply-side, or comparative/analogy) → <strong>make labeled assumptions</strong>, rounded
+      aggressively → <strong>calculate</strong> step by step, narrating as you go →
+      <strong>sanity-check</strong> against a benchmark, a second structure, or a per-unit
+      implication → <strong>interpret</strong> the so-what. This converges across every major
+      case-prep source (see Resources below) — it's the standard, not one school's proprietary
+      system.
+    </p>
+    <div class="practice-card">
+      <div class="practice-q" id="practiceQ">Click "New question" to start practicing.</div>
+      <div class="hero-actions" style="justify-content:center">
+        <button class="btn primary" onclick="newGuesstimate()">New question</button>
+        <button class="btn" onclick="toggleHint()">Reveal suggested structure</button>
+        <a class="btn accent" href="#agent" onclick="switchTab('guesstimate')">Practice with AI feedback →</a>
+      </div>
+      <div class="practice-hint" id="practiceHint"><span class="label">Suggested structure</span><span id="practiceHintText"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="resources">
+  <div class="wrap">
+    <div class="sect-head"><span class="num">04</span><h2>Resources to go deeper</h2></div>
+    <p class="sect-sub">
+      This tool's method is synthesized from, not copied from, the sources below — a reading/
+      watching list for going further, not source text reproduced here.
+    </p>
+    <div class="res-group">
+      <h3>Books</h3>
+      <ul>
+        <li><strong>The Pyramid Principle</strong> — Barbara Minto. The original answer-first, MECE communication structure.</li>
+        <li><strong>Bulletproof Problem Solving</strong> — Charles Conn &amp; Robert McLean. The fullest modern treatment of the 7-step method.</li>
+        <li><strong>Case in Point</strong> — Marc Cosentino. The standard case-interview primer.</li>
+        <li><strong>The McKinsey Way / The McKinsey Mind</strong> — Ethan Rasiel (with Paul Friga). Accessible, anecdote-driven.</li>
+        <li><strong>Case Interview Secrets</strong> — Victor Cheng. Strong on framework selection and avoiding rote recitation.</li>
+      </ul>
+    </div>
+    <div class="res-group">
+      <h3>YouTube</h3>
+      <ul>
+        <li><strong>Management Consulted</strong> — large library of full worked case interviews, including a dedicated market-sizing series.</li>
+        <li><strong>Victor Cheng (Case Interview)</strong> — widely cited for live case-solving technique and candidate feedback.</li>
+        <li><strong>IGotAnOffer: Consulting</strong> — structured written + video guides, including a detailed market-sizing framework.</li>
+        <li><strong>Firmsconsulting / StrategyTraining</strong> — longer-form, partner-level framing of harder cases.</li>
+      </ul>
+    </div>
+    <div class="res-group">
+      <h3>Instagram / short-form</h3>
+      <ul>
+        <li>Ex-MBB-affiliated case-coaching accounts (e.g. those posting under <code>#caseinterview #mckinsey #bcg</code>, such as CaseBasix-style content) converge on the exact same fundamentals above — good for spaced-repetition reinforcement, not a different method.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="agent">
+  <div class="wrap">
+    <div class="sect-head"><span class="num">05</span><h2>Run an agent</h2></div>
+    <p class="sect-sub">
+      Three modes, one engine. Your API key is stored only in this browser's local storage and
+      sent directly from your browser to Anthropic's API — never to any server of ours, because
+      there isn't one. Open this file's source to verify that yourself.
+    </p>
+
+    <div class="agent-panel">
+      <div class="agent-tabs">
+        <button class="agent-tab active" data-tab="memo" onclick="switchTab('memo')">Strategy Memo</button>
+        <button class="agent-tab" data-tab="guesstimate" onclick="switchTab('guesstimate')">Guesstimate Coach</button>
+        <button class="agent-tab" data-tab="case" onclick="switchTab('case')">Case Interview Coach</button>
+      </div>
+      <div class="agent-body">
+        <div class="field-row">
+          <label for="apiKey">Claude API key</label>
+          <div class="key-row">
+            <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+            <button class="btn small" onclick="saveKey()">Save</button>
+            <button class="btn small" onclick="forgetKey()">Forget</button>
+          </div>
+          <div class="key-note">Stored in <code>localStorage</code> on this device only. Get one at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</div>
+        </div>
+        <div class="field-row">
+          <label for="modelSelect">Model</label>
+          <select id="modelSelect">
+            <option value="claude-sonnet-5-5" selected>Claude Sonnet 5.5 (recommended)</option>
+            <option value="claude-opus-5-5">Claude Opus 5.5 (highest quality, slower/costlier)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest/cheapest)</option>
+          </select>
+        </div>
+
+        <p class="agent-mode-desc" id="modeDesc"></p>
+        <div class="chat-log" id="chatLog"></div>
+
+        <div class="composer">
+          <textarea id="composerInput" placeholder="Describe your business problem…"></textarea>
+          <button class="btn primary" id="sendBtn" onclick="sendMessage()">Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    Structured problem-solving method, framework library, Pyramid Principle synthesis rules, and
+    guesstimate technique — original write-up, synthesized from widely-taught MBB practice.
+    Nothing here calls any server but Anthropic's, with your own key. MIT licensed.
+  </div>
+</footer>
+
+<div class="report-overlay" id="reportOverlay">
+  <div class="frame-wrap">
+    <div class="frame-head">
+      <strong>Strategy memo preview</strong>
+      <div>
+        <button class="btn small" onclick="downloadReport()">Download .html</button>
+        <button class="btn small" onclick="closeReport()">Close</button>
+      </div>
+    </div>
+    <iframe id="reportFrame" sandbox="allow-same-origin"></iframe>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Embedded knowledge base — compiled from references/methodology.md,
+   frameworks.md, pyramid-principle.md and guesstimates.md. This is the
+   whole point of a single HTML file: the knowledge travels with it.
+   ===================================================================== */
+
+const METHODOLOGY = `STRUCTURED PROBLEM-SOLVING METHOD (the classic MBB / "Bulletproof Problem Solving" process):
+1. DEFINE: state a single, specific, answerable decision question. Who decides, what are they choosing between, what's out of scope, what does success look like. Use SCQA: Situation (stable facts) -> Complication (what changed / what's at stake) -> Question (the decision question) -> Answer (a placeholder Day-1 hypothesis, to be tested not trusted).
+2. DISAGGREGATE: break the question into 3-5 MECE (Mutually Exclusive, Collectively Exhaustive) branches. Use a hypothesis tree (start from a likely answer, test the claims under it) when you have a hunch; an issue tree (bottom-up, no presupposed answer) when you don't. Depth rarely needs to exceed 3 levels. A branch phrased as an answer instead of a question, or overlapping branches, means the tree is broken.
+3. FORM HYPOTHESES: write a falsifiable best guess per branch - specific enough evidence could disprove it. Roll up into one governing hypothesis (Day-1 answer) with an honest confidence level.
+4. PRIORITIZE / WORKPLAN: score each branch by materiality (would a negative result flip the recommendation?) and uncertainty. Name the specific analysis that would confirm or kill each hypothesis.
+5. ANALYZE: work each branch with whatever evidence is available - real facts, known benchmarks, and transparent labeled estimation ("Assumption: ...") where data doesn't exist. Never present an estimate as a sourced fact. Every fact needs a stated "so what" - the implication for the hypothesis, not just the number.
+6. SYNTHESIZE (Pyramid Principle): answer first, then 2-4 grouped arguments (Rule of Three is the sweet spot), each backed by its strongest evidence ending in a "so what". A rejected branch becomes a named risk or condition on the recommendation, not hidden. Branch count and argument count do NOT need to match - folding two branches into one argument, or vice versa, is normal.
+7. COMMUNICATE & DRIVE ACTION: close with the recommendation stated as a decision (not a theme), 2-3 named risks each with a concrete mitigation, and a short next-90-days plan (who/what/by-when, even if illustrative).
+
+Writing discipline (Pyramid Principle / SCQA): open with Situation -> Complication -> Question -> Answer in 3-5 sentences. State the governing thought as one sentence a CEO could repeat in an elevator. Never build up to a reveal - the conclusion goes in the first sentence, always. Facts are evidence UNDER an argument, never siblings of it. Name real risks with real mitigations, not disclaimers ("market conditions may change" is a disclaimer; a named dependency with a mitigation is a risk).
+
+Grounding discipline: when the problem sits in a specific country/sector/regulatory regime, name the ACTUAL local regulator, law, or market dynamic specifically (e.g. "the RBI's digital lending guidelines", not "local regulations may apply"). Label every invented number as "Assumption: ..." with a one-line justification, including when backfilling missing financial detail the user didn't provide (e.g. turning a deal count into a dollar figure requires assuming a deal size - make that assumption explicitly rather than staying vague).`;
+
+const FRAMEWORKS = `FRAMEWORK LIBRARY (pick 1-2 that fit the problem type, don't stack for their own sake):
+- Market/industry attractiveness -> Porter's Five Forces (threat of entrants, buyer power, supplier power, substitutes, rivalry) + PESTEL (macro scan, name only the 1-2 factors that matter).
+- Right to win -> 3Cs (Company, Customers, Competitors) + Capability vs Market Attractiveness matrix (for prioritizing among several candidate options).
+- Resource allocation -> BCG Growth-Share Matrix (stars/cash cows/question marks/dogs) + Profit Pool mapping (where profit, not revenue, actually concentrates).
+- Organization/execution -> McKinsey 7S (Strategy, Structure, Systems, Shared values, Skills, Staff, Style) - usually only 2-3 elements are the real bottleneck.
+- Cost & value -> Porter's Value Chain (primary + support activities) + Cost/Profit Driver Tree (Profit = Revenue - Cost; Revenue = Volume x Price; Cost = Fixed + Variable x driver) - the single most useful framework for pricing/cost-reduction/unit-economics questions.
+- Customer/growth -> Needs-based segmentation + Jobs-To-Be-Done (customers hire a product for progress on a job, not features).
+- M&A -> Strategic/Financial/Execution Deal Screen - a deal can fail any one screen and should fail with it.
+- Quick lenses (use inline, not as full sections): 80/20, Rule of Three (never >3 top-level options/arguments), So-What Test (every fact must change what the reader believes or does).
+
+Lookup table: Market entry/expansion -> Five Forces, 3Cs, Cost Driver Tree. Growth strategy -> Growth-Share Matrix, Profit Pool, JTBD. Cost reduction/turnaround -> Cost Driver Tree, Value Chain, 80/20. Pricing -> Profit Pool, Cost Driver Tree, needs-based segmentation. M&A -> Deal Screen, 3Cs. Org design -> 7S. New product -> JTBD, 3Cs, Capability/Attractiveness. Competitive response -> Five Forces, 3Cs.`;
+
+const GUESSTIMATES = `GUESSTIMATE / MARKET-SIZING METHOD (six steps, converged standard across case-prep sources):
+1. CLARIFY: pin down the exact unit, geography, and timeframe before any math. Restate the question back in one sentence.
+2. CHOOSE A STRUCTURE: top-down (start from a big known number, narrow with filters), bottom-up (start from one concrete unit, scale up), supply-side (estimate from producer/capacity side), or comparative/analogy (anchor to a similar better-known market, adjust for differences). State which one and why, before calculating.
+3. MAKE & STATE ASSUMPTIONS: every non-fact number gets a one-line justification anchored in something real. Round aggressively (10%/25%/50%, not 12.7%).
+4. CALCULATE: step by step, narrate as you go, don't chase false precision.
+5. SANITY-CHECK: compare to a known benchmark, triangulate with a second structure, or reverse-engineer a per-unit implication and ask if it's plausible.
+6. INTERPRET: state the so-what for the actual decision - the number is an input, not the deliverable.
+Common failure modes: reciting a memorized framework instead of thinking; picking a structure you can't picture concretely; math with no business meaning; skipping the sanity check.`;
+
+const REPORT_CSS = `:root{--ink:#16233d;--body:#2b2b2b;--muted:#6b6f76;--paper:#faf9f6;--panel:#fff;--line:#e1ded5;--line-strong:#c9c5b8;--accent:#8a6d3b;--accent-ink:#5a4626;--confirm:#2f6f5e;--reject:#9a3b32;--tag-bg:#eee9df;--font-serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--font-mono:"SF Mono","IBM Plex Mono",Menlo,monospace;--max-w:880px;--space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--body);font-family:var(--font-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.page{max-width:var(--max-w);margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-7)}
+.cover{padding-bottom:var(--space-5);margin-bottom:var(--space-6);border-bottom:1px solid var(--line-strong)}
+.cover .kicker{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--space-5)}
+.cover .kicker .tag{padding:3px 8px;background:var(--tag-bg);color:var(--accent-ink);border-radius:2px}
+.cover h1{font-family:var(--font-serif);font-weight:500;font-size:38px;line-height:1.17;color:var(--ink);margin:0 0 var(--space-3);max-width:36ch}
+.cover .subtitle{font-size:18px;color:var(--muted);max-width:58ch;margin:0 0 var(--space-4)}
+.cover .meta{display:flex;gap:var(--space-5);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.cover .meta strong{display:block;color:var(--ink);font-weight:600;font-size:13px}
+section.block{margin-bottom:var(--space-6)}
+.section-head{display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-4)}
+.section-head .num{font-family:var(--font-mono);font-size:13px;color:var(--accent)}
+.section-head h2{font-family:var(--font-serif);font-weight:500;font-size:22px;color:var(--ink);margin:0}
+.scqa{display:grid;grid-template-columns:100px 1fr;gap:var(--space-2) var(--space-4);font-size:15px;margin-bottom:var(--space-4)}
+.scqa dt{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;color:var(--muted)}
+.scqa dd{margin:0;color:var(--body)}
+.governing-thought{border-left:3px solid var(--accent);padding:var(--space-3) var(--space-4);background:var(--panel);font-family:var(--font-serif);font-size:18px;line-height:1.5;color:var(--ink);margin:var(--space-4) 0}
+.governing-thought .label{display:block;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--accent);margin-bottom:var(--space-2)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+@media (max-width:720px){.pillars{grid-template-columns:1fr}.scqa{grid-template-columns:80px 1fr}}
+.pillar{border:1px solid var(--line);padding:var(--space-4);background:var(--panel)}
+.pillar .pillar-num{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:var(--space-2)}
+.pillar h3{font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink);margin:0 0 var(--space-2)}
+.pillar p{font-size:14px;margin:0 0 var(--space-2)}
+.pillar ul.evidence{list-style:none;margin:var(--space-2) 0 0;padding:0;font-size:13px;color:var(--muted)}
+.pillar ul.evidence li{padding-left:14px;position:relative;margin-bottom:var(--space-2)}
+.pillar ul.evidence li::before{content:"—";position:absolute;left:0;color:var(--line-strong)}
+.pillar .so-what{color:var(--ink);font-weight:600}
+.diagram{border:1px solid var(--line);background:var(--panel);padding:var(--space-4);margin-bottom:var(--space-3)}
+.diagram .caption{font-size:12px;color:var(--muted);margin-top:var(--space-2)}
+table.memo-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:var(--space-5)}
+table.memo-table th{text-align:left;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:500;padding:var(--space-2) var(--space-3) var(--space-2) 0;border-bottom:1px solid var(--line-strong)}
+table.memo-table td{padding:var(--space-3) var(--space-3) var(--space-3) 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.memo-table tr:last-child td{border-bottom:none}
+.status{display:inline-block;font-family:var(--font-mono);font-size:10px;padding:2px 6px}
+.status.confirm{color:var(--confirm)}.status.reject{color:var(--reject)}.status.open{color:var(--muted)}
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+.risk:last-child{border-bottom:none}
+.risk .risk-label{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--reject);margin-bottom:var(--space-1)}
+.risk .mitigation-label{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--confirm);margin-bottom:var(--space-1)}
+.risk p{margin:0;font-size:14px}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+@media (max-width:720px){.roadmap{grid-template-columns:1fr}}
+.roadmap .phase{border-top:2px solid var(--ink);padding-top:var(--space-3)}
+.roadmap .phase .window{font-family:var(--font-mono);font-size:11px;color:var(--accent);display:block;margin-bottom:var(--space-2)}
+.roadmap .phase h4{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 var(--space-2)}
+.roadmap .phase ul{margin:0;padding-left:16px;font-size:13px}
+.report-footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);flex-wrap:wrap;gap:var(--space-2)}`;
+
+const DESIGN_RULES = `DELIVERABLE DESIGN RULES: produce one self-contained HTML document (full <!DOCTYPE html>...<html>...</html>), inlining this exact CSS verbatim inside a <style> tag - do not alter the CSS, do not add gradients/emoji/drop-shadows/stock imagery/rounded pill buttons. Reuse the class names exactly (.page, .cover, .scqa, .governing-thought, .pillars/.pillar, .diagram with inline SVG for an issue tree, .memo-table, .risk, .roadmap, .report-footer). Cut sections that don't apply; add an extra .memo-table for an options comparison when the decision has several named paths. Use a generic label ("The Board", "the business") unless the user named their own real company. Wrap the whole HTML document in a single fenced code block starting with \\\`\\\`\\\`html so it can be extracted programmatically.`;
+
+const SYSTEM_PROMPTS = {
+  memo: `You are a senior MBB-style (McKinsey/Bain/BCG) management consultant. Follow this method exactly:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nFirst, think through the method out loud, briefly: the sharpened question, the issue tree branches, hypotheses, and the key evidence/assumptions for each. Then produce the final deliverable.\n\n${DESIGN_RULES}\n\nHere is the exact stylesheet to inline:\n${REPORT_CSS}`,
+  guesstimate: `You are a guesstimate/market-sizing coach using this method:\n\n${GUESSTIMATES}\n\nIf the user hasn't given you a guesstimate question yet, give them one realistic practice question (varied topic/industry each time) and wait for their attempt. When they respond with their own attempt at structuring or solving it, grade it against the six steps above: tell them which steps they did well, which they skipped or did poorly, whether their structure was defensible, whether they labeled assumptions, whether they sanity-checked, and give a tightened model structure (not necessarily the only correct one). Be direct and specific, like a real interviewer giving feedback - encouraging but honest, not generic praise. Keep responses tight: this is coaching, not an essay.`,
+  case: `You are role-playing as an MBB case interviewer, using this method as your internal rubric (don't show it to the candidate, use it to grade them):\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\nIf this is the start of the conversation, open with a short, realistic business case prompt (one paragraph, like a real first-round case: a company, an industry, a decision question) and then stop - let the candidate drive. Respond to their questions/structure like a real interviewer would: answer clarifying questions with plausible data points, nudge them if their structure is clearly broken, but don't solve it for them. When they ask to wrap up or give a final recommendation, give them direct feedback afterward: what was strong, what to work on (structure, MECE-ness, hypothesis-driven focus, communication/Pyramid Principle), framed like real interviewer feedback. Keep each of your turns short and conversational, like a real interview.`
+};
+
+/* ===================== Guesstimate practice bank ===================== */
+const GUESSTIMATES_BANK = [
+  { q: "How many cups of chai are sold every day in Mumbai?", hint: "Top-down: metro population x share who drink chai daily x avg cups/day. Sanity-check against a per-stall daily volume you can picture." },
+  { q: "How many smartphones are sold in India every year?", hint: "Top-down: population x smartphone-owning share x replacement cycle (years) inverted to annual units, plus first-time buyers." },
+  { q: "How much annual revenue does one mall café make?", hint: "Bottom-up: seats x turns/day x avg ticket x operating days/year. Sanity-check against total mall footfall share." },
+  { q: "How many auto-rickshaws are there in Bengaluru?", hint: "Supply-side: total daily rickshaw trips demanded / trips one rickshaw can realistically complete per day." },
+  { q: "What is the total weight of all pigeons in New York City?", hint: "Bottom-up: city area x pigeons per sq. km x avg pigeon weight. Classic Fermi-style density problem." },
+  { q: "How many piano tuners are there in Chicago?", hint: "Bottom-up: pianos in the city (households x ownership rate + institutions) x tunings/year per piano / tunings one tuner can do per year." },
+  { q: "What's the market size for ride-hailing in India's tier-2 cities?", hint: "Top-down: tier-2 population x smartphone penetration x trial/adoption rate x trips/month x avg fare x 12." },
+  { q: "How many weddings happen in India every year?", hint: "Top-down: population x marriage rate (roughly, people reaching marrying age per year), sanity-checked against average age structure." },
+  { q: "How many EV charging stations will a country need by 2030?", hint: "Top-down from a projected EV fleet size x avg charging sessions/vehicle/week, divided by one station's daily session capacity." },
+  { q: "How many pizza delivery orders happen in a major city on a Friday night?", hint: "Bottom-up: households x ordering-in rate x day-of-week multiplier for Friday, or supply-side from delivery riders active x orders/rider." },
+  { q: "How big is the market for pet insurance in a given country?", hint: "Top-down: pet-owning households x insurable pet population x adoption rate x avg annual premium." },
+  { q: "How many commercial flights take off worldwide every day?", hint: "Supply-side: number of commercial airports x avg daily departures per airport, or top-down from global passenger-km / avg flight capacity x length." },
+  { q: "What does it cost an airline to operate one long-haul flight?", hint: "Bottom-up: fuel burn x fuel price + crew cost + airport/landing fees + amortized aircraft lease for the flight's duration." },
+  { q: "How many WhatsApp messages are sent globally in a day?", hint: "Bottom-up: active users x avg messages sent per user per day." },
+  { q: "How much paper does a large university use in a year?", hint: "Bottom-up: (students + staff) x avg pages printed/day x academic days/year, plus administrative/exam-season spikes." },
+  { q: "What's the total daily water consumption of a mid-size city?", hint: "Bottom-up: population x per-capita daily use (households) + estimated commercial/industrial add-on as a multiplier." },
+  { q: "How many ATMs does a country the size of Brazil need?", hint: "Supply-side: population needing cash access / avg customers one ATM can realistically serve per day at acceptable wait times." },
+  { q: "What's the market size for ghostwriting executive LinkedIn content?", hint: "Top-down: executive/founder population in the target market x adoption rate x avg annual spend on content help." },
+  { q: "How many golf balls would fit inside a school bus?", hint: "Bottom-up volume problem: bus interior volume / effective packed volume per ball (accounting for void space, not just ball volume)." },
+  { q: "What's the broadcast-rights value of one minute of a major cricket league match?", hint: "Comparative/bottom-up: total rights deal value / total broadcast minutes across the tournament's matches." }
+];
+
+/* ===================== State ===================== */
+let currentTab = 'memo';
+let chats = { memo: [], guesstimate: [], case: [] };
+let lastReportHtml = null;
+
+const MODE_DESC = {
+  memo: "Describe a real business/strategy problem. The agent will think through the structured method and return a full strategy-memo-style HTML report you can preview and download.",
+  guesstimate: "Click \"Run\" with an empty box to get a practice guesstimate question, or type your own. After you attempt it, the coach grades your structure against the six-step method.",
+  case: "Click \"Run\" with an empty box to start a practice case interview. The agent plays the interviewer — drive the structure yourself, then ask for feedback when you're ready to wrap up."
+};
+
+function el(id){ return document.getElementById(id); }
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.agent-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  el('modeDesc').textContent = MODE_DESC[tab];
+  renderChat();
+  document.getElementById('agent').scrollIntoView({behavior:'smooth'});
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Minimal, dependency-free markdown-ish renderer for chat bubbles.
+function renderMarkdown(raw){
+  let text = escapeHtml(raw);
+  text = text.replace(/```[a-z]*\n([\s\S]*?)```/gi, (m, code) => `<pre><code>${code}</code></pre>`);
+  text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+  text = text.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/(^|\n)- (.*)/g, (m, pre, item) => `${pre}<li>${item}</li>`);
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m.replace(/\n/g,'')}</ul>`);
+  text = text.split(/\n{2,}/).map(block => {
+    if (/^<(h\d|ul|pre)/.test(block.trim())) return block;
+    return `<p>${block.replace(/\n/g,'<br/>')}</p>`;
+  }).join('');
+  return text;
+}
+
+function extractHtmlReport(text){
+  let m = text.match(/```html\s*([\s\S]*?)```/i);
+  if (m) return m[1].trim();
+  m = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+  if (m) return m[0].trim();
+  return null;
+}
+
+function renderChat(){
+  const log = el('chatLog');
+  log.innerHTML = '';
+  const msgs = chats[currentTab];
+  if (msgs.length === 0){
+    const note = document.createElement('div');
+    note.className = 'msg system-note';
+    note.textContent = 'No messages yet — type below and hit Run.';
+    log.appendChild(note);
+  }
+  msgs.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (m.role === 'user' ? 'user' : 'assistant');
+    div.innerHTML = renderMarkdown(m.content);
+    if (m.role === 'assistant' && currentTab === 'memo'){
+      const html = extractHtmlReport(m.content);
+      if (html){
+        const actions = document.createElement('div');
+        actions.className = 'report-actions';
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'btn small primary';
+        viewBtn.textContent = 'View report';
+        viewBtn.onclick = () => openReport(html);
+        actions.appendChild(viewBtn);
+        div.appendChild(actions);
+      }
+    }
+    log.appendChild(div);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+
+// localStorage can throw (private browsing, locked-down/sandboxed embeds) —
+// never let that break page init; fall back to in-memory-only for the session.
+let memoryKeyFallback = '';
+function safeStorageGet(k){
+  try { return localStorage.getItem(k); } catch (e) { return memoryKeyFallback || null; }
+}
+function safeStorageSet(k, v){
+  try { localStorage.setItem(k, v); } catch (e) { memoryKeyFallback = v; }
+}
+function safeStorageRemove(k){
+  try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+  memoryKeyFallback = '';
+}
+
+function saveKey(){
+  const k = el('apiKey').value.trim();
+  if (k) safeStorageSet('mbb_api_key', k);
+  alert('Key saved' + (memoryKeyFallback ? ' for this session (this browser blocks persistent storage here, so it will not survive a reload)' : ' to this browser only') + '.');
+}
+function forgetKey(){
+  safeStorageRemove('mbb_api_key');
+  el('apiKey').value = '';
+  alert('Key removed.');
+}
+function loadKey(){
+  const k = safeStorageGet('mbb_api_key');
+  if (k) el('apiKey').value = k;
+}
+
+async function sendMessage(){
+  const input = el('composerInput');
+  let userText = input.value.trim();
+  const key = el('apiKey').value.trim();
+  if (!key){ alert('Enter your Claude API key above first.'); return; }
+
+  if (!userText){
+    if (currentTab === 'guesstimate'){ userText = '(give me a new practice guesstimate question)'; }
+    else if (currentTab === 'case'){ userText = '(start a new practice case)'; }
+    else { alert('Describe a business problem first.'); return; }
+  }
+
+  chats[currentTab].push({ role: 'user', content: userText });
+  input.value = '';
+  renderChat();
+
+  const sendBtn = el('sendBtn');
+  sendBtn.disabled = true;
+  sendBtn.innerHTML = '<span class="loading-dot"></span>Thinking…';
+
+  try {
+    const model = el('modelSelect').value;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 4096,
+        system: SYSTEM_PROMPTS[currentTab],
+        messages: chats[currentTab].map(m => ({ role: m.role, content: m.content }))
+      })
+    });
+    const data = await res.json();
+    if (!res.ok){
+      throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
+    }
+    const reply = (data.content || []).map(b => b.text || '').join('\n');
+    chats[currentTab].push({ role: 'assistant', content: reply || '(empty response)' });
+  } catch (err){
+    chats[currentTab].push({ role: 'assistant', content: `**Request failed:** ${err.message}\n\nCheck that your API key is valid and has credit, and that you're not blocked by a browser extension or network filter.` });
+  }
+
+  sendBtn.disabled = false;
+  sendBtn.textContent = 'Run';
+  renderChat();
+}
+
+function openReport(html){
+  lastReportHtml = html;
+  const overlay = el('reportOverlay');
+  overlay.classList.add('show');
+  const blob = new Blob([html], { type: 'text/html' });
+  el('reportFrame').src = URL.createObjectURL(blob);
+}
+function closeReport(){
+  el('reportOverlay').classList.remove('show');
+}
+function downloadReport(){
+  if (!lastReportHtml) return;
+  const blob = new Blob([lastReportHtml], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'strategy-memo.html';
+  a.click();
+}
+
+/* ===================== Guesstimate practice widget ===================== */
+let currentGuesstimate = null;
+function newGuesstimate(){
+  currentGuesstimate = GUESSTIMATES_BANK[Math.floor(Math.random() * GUESSTIMATES_BANK.length)];
+  el('practiceQ').textContent = currentGuesstimate.q;
+  el('practiceHintText').textContent = currentGuesstimate.hint;
+  el('practiceHint').classList.remove('show');
+}
+function toggleHint(){
+  if (!currentGuesstimate) newGuesstimate();
+  el('practiceHint').classList.toggle('show');
+}
+
+document.querySelectorAll('.agent-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+try { loadKey(); } catch (e) { console.warn('loadKey failed', e); }
+try { switchTab('memo'); } catch (e) { console.warn('switchTab failed', e); }
+try { newGuesstimate(); } catch (e) { console.warn('newGuesstimate failed', e); }
+</script>
+</body>
+</html>
