@@ -331,7 +331,7 @@ let curGuess = GUESS[0];
   $("caseN").textContent = CASES.length;
   function deal(c, animate = true) {
     cur = c; const el = $("card");
-    el.innerHTML = `<div><p class="small" style="margin-bottom:8px">${esc(KINDS[c.k])}</p><p class="q">${esc(c.q)}</p></div><div class="open" id="open" hidden><p><b>One way to open</b></p><div>${c.b.map(x => `<span>${esc(x)}</span>`).join("")}</div><p><b>First question:</b> ${esc(c.f)}</p></div><div class="row"><button class="btn go" id="cNew">New case</button><button class="btn" id="cOpen">Show an opening</button><button class="btn" id="cAI">Do it with the coach</button></div>`;
+    el.innerHTML = `<div><p class="small" style="margin-bottom:8px">${esc(KINDS[c.k])}</p><p class="q">${esc(c.q)}</p></div><div class="open" id="open" hidden><p><b>One way to open</b></p><div>${c.b.map(x => `<span>${esc(x)}</span>`).join("")}</div><p><b>First question:</b> ${esc(c.f)}</p>${c.v ? `<p class="small">Case idea from <a href="https://www.youtube.com/watch?v=${esc(c.v)}" target="_blank" rel="noopener noreferrer">this ${esc(c.s)} video</a>. The opening is ours.</p>` : ""}</div><div class="row"><button class="btn go" id="cNew">New case</button><button class="btn" id="cOpen">Show an opening</button><button class="btn" id="cAI">Do it with the coach</button></div>`;
     if (animate) move(el, [{ transform: "translate(60px,10px) rotate(4deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 420);
     $("cNew").onclick = () => { const pool = CASES.filter(x => (kind === "all" || x.k === +kind) && !done.has(x.q)); deal(other(pool.length ? pool : CASES, cur)); $("cNew").focus({ preventScroll: true }); };
     $("cOpen").onclick = () => { const o = $("open"); o.hidden = !o.hidden; $("cOpen").textContent = o.hidden ? "Show an opening" : "Hide it"; o.querySelectorAll("span").forEach((s, i) => rise(s, i * 90)); };
@@ -356,8 +356,8 @@ let curGuess = GUESS[0];
     $("ckS").textContent = !s ? "A typical case runs about 25 minutes." : at < 0 ? "Time. Give your recommendation now, even if it's rough." : S[at][3]; if (s >= 1500 && id) { clearInterval(id); id = 0; used = 1500; $("ckGo").textContent = "Start"; } }
   $("ckGo").onclick = () => { if (id) { used += (Date.now() - start) / 1000; clearInterval(id); id = 0; } else { if (used >= 1500) used = 0; start = Date.now(); id = setInterval(face, 250); } $("ckGo").textContent = id ? "Pause" : used ? "Resume" : "Start"; face(); };
   $("ckR").onclick = () => { clearInterval(id); id = 0; used = 0; $("ckGo").textContent = "Start"; face(); };
-  const names = CASES.reduce((m, c) => m.set(c.s, (m.get(c.s) || 0) + 1), new Map());
-  $("credits").innerHTML = [...names].map(([n, k]) => `<li>${n === "ig" ? "Reels by @kashishmalhotra_ on Instagram" : esc(n) + " consulting club casebook"}: ${k}</li>`).join("");
+  const names = CASES.reduce((m, c) => { const n = c.s === "ig" ? "Reels by @kashishmalhotra_ on Instagram" : c.s === "News" ? "The daily news" : c.s + (c.v ? " videos on YouTube" : " consulting club casebook"); return m.set(n, (m.get(n) || 0) + 1); }, new Map());
+  $("credits").innerHTML = [...names].map(([n, k]) => `<li>${esc(n)}: ${k}</li>`).join("");
 }
 
 /* ===================== Industries ===================== */

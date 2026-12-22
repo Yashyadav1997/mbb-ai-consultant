@@ -36,17 +36,25 @@ Each item: `t` headline, `w` what happened, `so` what a consultant should take f
 
 Move days older than the newest 14 into `archive/YYYY-MM.json`.
 
-## 3. Learn from a case coach, every day
-Read one video a day, two at most, and turn each into one lesson at the top of `lessons` in `src/lessons.json`. If a lesson already has today's date, skip this section.
+## 3. Learn from videos, every day
+Each day, add one lesson from a coach or a university, and one case from an Indian business school's club. That's two videos, three at most. Lessons go at the top of `lessons` in `src/lessons.json`. If a lesson already has today's date, skip the lesson.
 
-**Choose.** Rotate through these YouTube channels, and don't use the same one two days running if you can help it:
-`@craftingcases`, `@hackingthecaseinterview`, `@mconsultingprep`, `@managementconsulted`, `@rocketblocks`, `@prepmatter`, `@casecoach`, `@missangielu`, `@youinconsulting`, `@igotanoffer`, `@caseinterviewhub`, `@kashishmalhotraa`.
+**Choose.** Take the group that's gone longest without a lesson, then a channel in it that hasn't been used lately:
+
+| Group | YouTube channels |
+| --- | --- |
+| Kashish Malhotra | `@kashishmalhotraa` (at least one lesson a week) |
+| Other case coaches | `@craftingcases`, `@hackingthecaseinterview`, `@mconsultingprep`, `@managementconsulted`, `@rocketblocks`, `@prepmatter`, `@casecoach`, `@missangielu`, `@youinconsulting`, `@igotanoffer`, `@caseinterviewhub` |
+| World universities | `@stanfordgsb`, `@harvardbusinessreview`, `@knowledgewharton`, `@wharton`, `@insead`, `@londonbusinessschool`, `@MITSloan`, `@mitocw`, `@YaleSchOfManagement` |
+| India | `@IIMBofficial`, `@IIMBxOnline`, `@isbindia`, and NPTEL management lectures: `@IITRoorkeeJuly`, `@IITKanpurNPTEL`, `@IITKharagpurJuly-is9ie`, `@IITBombayJuly`, `@nptel-nociitm9240`, `@iit` |
+
+Name the school that made the video. Most NPTEL lectures come from the IITs, so don't call one an IIM Bangalore lecture unless it is. Prefer videos under 30 minutes. If a video is longer, still read all of it.
 Pick a video that teaches a skill: solving a case, structuring, maths, estimating, recommending, or how an industry works. Skip adverts, salary talk, firm rankings and CV tips. Never reuse a video that's already in `src/lessons.json` or `archive/lessons.json`.
 
 **Read.** This is free and needs no connector:
 1. In the built-in browser, open your own tab at `https://www.youtube.com/<channel>/videos`, choose a video and go to its page.
-2. Run the code in `tools/read-video.js` with the browser's JavaScript tool. It opens the video's own transcript and returns the text.
-3. If `n` is 0, there's no transcript. Try another video, three in all, then skip the lesson for the day.
+2. Run the two parts of `tools/read-video.js` with the browser's JavaScript tool, as the notes in the file say. It opens the video's own transcript and returns the text.
+3. If `n` is 0, or the text is mostly "[Music]", there's no usable transcript. Try another video, three in all, then skip it for the day.
 4. Read the whole transcript before writing. Close your tab when you're done.
 
 Only open pages and transcripts. Don't like, comment, subscribe, sign in or change anything on the account. Don't save transcripts in the project. Don't use a paid or credit-based tool for this.
@@ -70,11 +78,18 @@ Only open pages and transcripts. Don't like, comment, subscribe, sign in or chan
 
 Keep the newest 30 lessons on the page. Move older ones to `archive/lessons.json`, in the same shape.
 
+**The day's case.** Read one case video from these clubs, in turn: `@ICON-IIMB` (IIM Bangalore), `@consultclubiimahmedabad1815` (IIM Ahmedabad), `@theconsultingstrategyclubi7074` (IIM Lucknow). Look for other IIM, ISB or XLRI club channels when these run out, and add only a school's own channel. ISB's club channel, `@consultingclubisbhyderabad1859`, had no usable transcripts in December 2026.
+
+Add it to the end of `CASES` in `src/data.js`: `k` its number in `KINDS`, `s` the school (such as `"IIM Bangalore"`), `v` the video id, `q` the prompt in one or two short sentences, `b` two to five opening points, `f` the first question to ask.
+- Take the situation from the video and nothing else. Write the prompt, opening points and first question yourself, and don't repeat the club's solution.
+- Skip it if the page already has a case like it, or if every video has been used. No case is better than a weak one.
+- Keep at most 150 cases. Beyond that, replace the weakest one that has a `v`.
+
 ## 4. Frameworks and cases, only when earned
 - At most one new framework a week in `FW` in `src/data.js`. It must come from a named, credible source, do something the existing ones don't, and be useful in a case. Add `src: { n, u, d }`. If a tool has just been renamed, skip it.
-- At most one new case a day in `CASES`, only if a news item makes a really good one. Use `s: "News"`.
+- Besides the day's case from section 3, add a case from the news only if an item makes a really good one, at most one a day. Use `s: "News"` and no `v`.
 - Fix anything on the page that has become untrue.
-- Never use the Harvard, Kellogg, MIT Sloan, Tuck or Darden casebooks. Never copy text from any casebook.
+- Never use the Harvard, Kellogg, MIT Sloan, Tuck or Darden casebooks. Never copy text from any casebook. Copies of IIM casebooks on Scribd, SlideShare and similar sites aren't official, so don't use them.
 
 ## 5. Design, one small step a day
 1. Look up one specific topic in motion, colour, layout, interaction or accessibility. Rotate the topics.
@@ -86,7 +101,7 @@ Keep the newest 30 lessons on the page. Move older ones to `archive/lessons.json
 ## 6. Publish
 `tools/publish.sh "Daily update, <date>: <what changed>"`
 
-It builds, runs every check, and pushes only if they all pass. If a check fails, fix the content or design and try again, up to three times. If it still fails, undo today's own changes with `git checkout -- src index.html DESIGN.md archive` and try once more with the briefing and lesson alone. Never weaken a check, force a push, rewrite history or push another way.
+It builds, runs every check, and pushes only if they all pass. If a check fails, fix the content or design and try again, up to three times. If it still fails, undo today's own changes with `git checkout -- src index.html DESIGN.md archive` and try once more with the briefing, lesson and case alone. Never weaken a check, force a push, rewrite history or push another way.
 
 ## 7. Report
-Two or three sentences: the lead story, the lesson and its coach, what changed in the design, and whether it was published. Say plainly what was skipped or failed.
+Two or three sentences: the lead story, the lesson and the case with who made each video, what changed in the design, and whether it was published. Say plainly what was skipped or failed.

@@ -14,6 +14,9 @@ const calls = [...html.matchAll(/fetch\(\s*["'`]([^"'`]+)/g)].map(m => m[1]); if
 if (/sk-ant-[A-Za-z0-9]{6}/.test(html)) bad("Something that looks like an API key is in the page");
 const D = new Function(read("src/data.js") + ";return{TREES,STEPS,PROBLEMS,FW,GUESS,CASES,KINDS,INDUSTRIES}")(), names = new Set(D.FW.map(f => f.n));
 for (const c of D.CASES) if (/kellogg|sloan|tuck|darden|harvard|hbs/i.test(c.s)) bad("Case from a restricted book: " + c.q);
+for (const c of D.CASES) { if (!D.KINDS[c.k] || !c.s || !c.q || c.q.length > 160 || !c.f || c.f.length > 120 || !(c.b?.length >= 2 && c.b.length <= 5)) bad("Case needs a kind, source, prompt, 2 to 5 opening points and a first question: " + c.q); if (c.v !== undefined && !/^[\w-]{11}$/.test(c.v)) bad("Case has a bad video id: " + c.q); }
+if (new Set(D.CASES.map(c => c.q)).size !== D.CASES.length) bad("The same case is in twice"); if (D.CASES.length > 150) bad("Keep at most 150 cases (now " + D.CASES.length + ")");
+{ const v = D.CASES.map(c => c.v).filter(Boolean); if (new Set(v).size !== v.length) bad("The same video is used for two cases"); }
 for (const f of D.FW) { for (const p of f.f) if (!D.PROBLEMS.some(x => x[0] === p)) bad(`Framework ${f.n} points to unknown problem ${p}`); if (f.src && !/^https:\/\//.test(f.src.u)) bad(`Framework ${f.n} has no https source`); }
 for (const [k, t] of Object.entries(D.TREES)) if (t.b.flatMap(b => b[1]).length !== t.demo.length) bad(`Tree ${k} demo length`);
 const iso = /^\d{4}-\d{2}-\d{2}$/, today = new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10), days = JSON.parse(read("src/briefing.json")).days, hosts = {};
