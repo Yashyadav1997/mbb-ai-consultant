@@ -6,6 +6,7 @@ A one-page site for practising consulting cases. The page is a single `index.htm
 
 - **Issue trees.** Six common problems. Click a cause to confirm it or rule it out, and the page tells you what to test next.
 - **News.** Five to eight real business stories a day: profits up and down, new businesses, deals, the economy and new thinking. Each has a source, a lesson and a case question.
+- **Lessons.** One new skill a day from well-known case coaches. Answer the question first, then compare.
 - **Method.** One made-up case worked through seven steps.
 - **Frameworks.** 14 of them. Pick your problem and the useful ones move to the front.
 - **Numbers.** A profit and break-even simulator, a bottleneck simulator, endless maths drills and a formula sheet.
@@ -35,12 +36,14 @@ Edit the files in `src/`, not `index.html`. You need Node 22 or later and Google
 | Path | What it's for |
 | --- | --- |
 | `src/briefing.json` | The news, newest day first |
+| `src/lessons.json` | Coaching lessons, newest first |
 | `src/data.js` | Frameworks, cases, guesstimates, industries |
 | `src/app.js`, `src/style.css`, `src/body.html` | How the page works and looks |
 | `src/prompts.js` | What the coach is told |
 | `DAILY.md` | Rules for the daily update |
 | `DESIGN.md` | Design rules, and what's been learned so far |
-| `archive/` | Briefings older than 14 days |
+| `tools/read-video.js` | Reads a YouTube video's transcript in the browser |
+| `archive/` | Older briefings and lessons |
 
 ```bash
 node tools/build.mjs    # rebuild index.html
@@ -51,7 +54,7 @@ node tools/check.mjs    # test it on desktop, tablet and phone sizes
 
 ## The daily update
 
-A scheduled task in the Claude desktop app follows `DAILY.md`. It reads the news, writes the briefing, makes at most one small design improvement and publishes if every check passes. The news items are written by AI from the linked sources, so check the source before relying on a number. Nothing here is investment advice.
+A scheduled task in the Claude desktop app follows `DAILY.md`. It reads the news, writes the briefing, learns from one coaching video, makes at most one small design improvement and publishes if every check passes. The news items are written by AI from the linked sources, so check the source before relying on a number. Nothing here is investment advice.
 
 `.gitignore` keeps `casebooks/` out of git because those PDFs are copyrighted. Don't remove that line.
 
@@ -66,6 +69,8 @@ The case prompts are reworded to one line each. The suggested openings and first
 | Chicago Booth | 3 |
 | IIM Ahmedabad, INSEAD, NYU Stern, Duke Fuqua, Michigan Ross, Wharton | 2 each |
 | Yale | 1 |
+
+Lessons are written in our own words with our own examples, and each links to the video it came from.
 
 The Booth, Ross, Fuqua, Stern, Wharton and Johnson books also informed the interview, industry and maths notes.
 

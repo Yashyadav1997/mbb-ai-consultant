@@ -1,0 +1,32 @@
+{
+  "lessons": [
+    {
+      "date": "2026-12-22", "k": "Structure", "t": "Split a problem without overlaps",
+      "q": "A gym chain is losing members. Give three different ways to split the problem.",
+      "a": "An equation: members at the start, plus joiners, minus leavers. A process: hears about it, visits, joins, keeps coming, renews. A set of ideas: the gym, its rivals and its customers.",
+      "w": "Equations, processes and sets of related ideas can lead you to a cause. Splitting by customer group, or into opposites like internal and external, is quicker. It mostly shows where a problem is, not why.",
+      "v": { "id": "n-yVA56L2Jg", "t": "The 5 Ways To Be MECE In Case Interviews", "by": "CraftingCases", "d": "2018-06-09" }
+    },
+    {
+      "date": "2026-12-22", "k": "Numbers", "t": "Say what the number means",
+      "q": "Your sums show the client must lift its market share from 8% to 12%. What do you say next?",
+      "a": "At last year's pace of half a point, four points would take eight years. The board wants it in three, so normal growth won't get there. I'd look at buying a smaller rival.",
+      "w": "A correct number is only half the job. Compare it with something that matters, like past growth, a rival's size or the deadline. Then say what the client should do about it.",
+      "v": { "id": "LBSY_2RP4wg", "t": "The #1 Mistake in Quantitative Questions (That will cost you an offer)", "by": "CraftingCases", "d": "2019-01-09" }
+    },
+    {
+      "date": "2026-12-22", "k": "Estimating", "t": "Check your estimate against real life",
+      "q": "You estimate that a city of 5 million people spends $400 million a year on haircuts. How do you check it?",
+      "a": "That's $80 a person each year. At $20 a cut, it means four cuts a year. Some people go monthly and some hardly go, so four is a believable average.",
+      "w": "Walk through your whole equation before you put any numbers in, so the interviewer can correct the route early. Round to keep the sums easy. Then turn the result into something you can picture.",
+      "v": { "id": "75NidVjCIh0", "t": "Beginner Market Sizing Example With Walkthrough", "by": "CraftingCases", "d": "2022-11-07" }
+    },
+    {
+      "date": "2026-12-22", "k": "Recommending", "t": "Answer in your first sentence",
+      "q": "Time's up. A bakery chain asked whether to open in airports. What's your recommendation?",
+      "a": "Don't open in airports yet. Rent would take 35% of sales, against 15% in town, and two rivals hold the best spots. Next I'd check whether a small kiosk could break even.",
+      "w": "Ask for a minute to sort your notes. Open with the recommendation, back it with two or three reasons, and end with what you'd check next. Don't retell the case.",
+      "v": { "id": "pin3BaSH0VQ", "t": "Your Case Interview Recommendation is Killing Your Offer", "by": "Hacking the Case Interview", "d": "2026-01-27" }
+    }
+  ]
+}

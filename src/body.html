@@ -1,5 +1,5 @@
 <nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
-<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
+<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
 
 <main>
 <section class="band" id="tree"><div class="in">
@@ -14,7 +14,7 @@
   <h2>What business is dealing with now</h2>
   <p class="lead">Real companies, read the way a consultant would. Briefing from <b id="newsDate"></b>, with a source for every item.</p>
   <div class="row" id="newsDays"></div>
-  <div class="newsgrid"><div id="newsList"></div><article id="news" aria-live="polite"></article></div>
+  <div class="newsgrid"><div class="pick" id="newsList"></div><article class="read" id="news" aria-live="polite"></article></div>
 </div></section>
 
 <section class="band" id="method"><div class="in">
@@ -23,6 +23,12 @@
   <div class="work"><ol class="steps" id="steps"></ol>
   <article class="sheet"><header><h3 id="stH"></h3><p id="stP"></p></header><div id="stage"></div>
   <footer><p id="stBad"></p><div class="row"><button class="btn" id="stPrev">Back</button><button class="btn go" id="stNext">Next step</button></div></footer></article></div>
+</div></section>
+
+<section class="band greyb" id="lessons"><div class="in">
+  <h2>Lessons from case coaches</h2>
+  <p class="lead">Answer the question out loud first, then compare. The ideas come from the coaches' videos. The questions and answers are ours, with made-up numbers.</p>
+  <div class="newsgrid"><div><div class="pick" id="lsList"></div><button class="btn" id="lsMore" hidden></button></div><article class="read try" id="lesson" aria-live="polite"></article></div>
 </div></section>
 
 <section class="band blue" id="frameworks"><div class="in">
@@ -89,7 +95,7 @@
   <h2>Where this comes from</h2>
   <div class="src">
     <div><h3>Case prompts</h3><p style="margin-top:8px">Reworded and shortened. The openings and first questions are ours, not the original solutions.</p><ul id="credits"></ul></div>
-    <div><h3>Method and maths</h3><ul><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
+    <div><h3>Method and maths</h3><ul><li>Coaching videos, each linked from its lesson</li><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
     <div><h3>Left out on purpose</h3><p style="margin-top:8px">These clubs ask that their casebooks not be shared outside the club, so no case or text from them is used here: Harvard, Kellogg, MIT Sloan, Dartmouth Tuck and UVA Darden. Darden also rules out use in AI tools.</p></div>
   </div>
 </div></section>

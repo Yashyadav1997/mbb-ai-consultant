@@ -131,6 +131,30 @@ const longDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { da
   open(DAYS[0].date, false);
 }
 
+/* ===================== Lessons ===================== */
+const LESSON = LESSONS.lessons;
+{
+  const list = $("lsList"), view = $("lesson"), more = $("lsMore"), FEW = 6; let at = 0, all = false;
+  function show(i, animate = true) {
+    at = i; const n = LESSON[i]; [...list.children].forEach((b, x) => b.setAttribute("aria-pressed", x === i));
+    view.innerHTML = `<p class="kind topic">${esc(n.k)}</p><h3>${esc(n.q)}</h3><div class="row"><button class="btn go" id="lsShow">Show a good answer</button></div>`;
+    $("lsShow").onclick = () => reveal(n); if (animate) [...view.children].forEach((e, x) => rise(e, x * 55));
+  }
+  function reveal(n) {
+    $("lsShow").parentElement.remove(); const old = view.children.length;
+    view.insertAdjacentHTML("beforeend", `<div class="so" tabindex="-1"><b>A good answer</b><p>${esc(n.a)}</p></div><p><b>Why it works.</b> ${esc(n.w)}</p><div class="row"><button class="btn go" id="lsAI">Practise it with the coach</button></div><p class="small">From <a href="https://www.youtube.com/watch?v=${esc(n.v.id)}" target="_blank" rel="noopener noreferrer">${esc(n.v.t)}</a> by ${esc(n.v.by)}, ${longDate(n.v.d)}.</p>`);
+    $("lsAI").onclick = () => coachWith("case", `Drill me on one skill: ${n.t}. The idea: ${n.w} Give me a short new question that tests it, wait for my answer, then tell me what to improve.`);
+    view.querySelector(".so").focus({ preventScroll: true }); [...view.children].slice(old).forEach((e, x) => rise(e, x * 70));
+  }
+  function draw() {
+    list.innerHTML = LESSON.slice(0, all ? LESSON.length : FEW).map((n, i) => `<button type="button" data-i="${i}"><span class="kind topic">${esc(n.k)}</span>${esc(n.t)}</button>`).join("");
+    more.hidden = LESSON.length <= FEW; more.textContent = all ? "Show fewer" : `Show all ${LESSON.length}`; if (at >= list.children.length) at = 0;
+  }
+  more.onclick = () => { all = !all; draw(); show(at, false); [...list.children].slice(FEW).forEach((e, i) => rise(e, i * 30)); };
+  list.onclick = e => { const b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); if (innerWidth <= 760) view.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" }); };
+  draw(); show(0, false);
+}
+
 /* ===================== Worked example ===================== */
 {
   const conf = [["Delivery commission is eating the margin", 70], ["Ingredient prices went up", 35], ["Fewer people visit the shops", 25], ["Rents rose at renewal", 10]];
@@ -357,7 +381,8 @@ READING A CHART: ${CHARTS}
 COMMON MISTAKES: a generic memorised framework; overlapping parts; unclear objective; asking for "any data on costs" with no reason; jumping between branches; silent arithmetic; dropped zeros; a number with no "so what"; hedging at the end.
 FORMULAS: ${FORMULAS.map(f => f[0] + " = " + f[1]).join("; ")}.
 INDUSTRY ECONOMICS: ${INDUSTRIES.map(x => `${x.n}: revenue = ${x.r.join(" x ")} (plus ${x.x}); main costs ${x.c}; watch ${x.m}. ${x.t}`).join(" | ")}
-RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}`;
+RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}
+WHAT EXPERIENCED COACHES TEACH (use it when you give feedback): ${LESSON.map(n => `${n.t}: ${n.w}`).join(" | ")}`;
 const SYSTEM_PROMPTS = {
   memo: `You are a senior strategy consultant. Follow this method:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nINDUSTRY AND MATHS REFERENCE:\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE}\n\nFirst set out briefly the sharpened question, the branches, the hypotheses and the key assumptions. Then produce the deliverable.\n\n${DESIGN_RULES}\n\nStylesheet to inline:\n${REPORT_CSS}`,
   guesstimate: `You are a guesstimate and market-sizing coach using this method:\n\n${GUESSTIMATES}\n\n${WEB_SEARCH_NOTE} Prefer the candidate's own reasoning during their attempt. Afterwards you may use one or two looked-up figures as a check, clearly marked as looked up.\n\nIf there is no question yet, give one realistic question and wait. When the candidate answers, grade it against the six steps: what worked, what was skipped, whether the structure holds, whether assumptions were labelled and checked. Then give a tighter structure, noting it isn't the only valid one. Be direct and specific, like a real interviewer. Keep it short.`,

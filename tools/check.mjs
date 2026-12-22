@@ -28,7 +28,13 @@ days.forEach((d, i) => {
     if (!iso.test(n.s?.d || "") || n.s.d > d.date || (new Date(d.date) - new Date(n.s.d)) / 864e5 > 31) bad(`${w}: source date must be within 31 days before the briefing`);
     if (/\b(?:you should|we recommend|time to) (?:buy|sell|invest)|\bbuy (?:the|this) stock|price target/i.test(n.w + n.so + n.q)) bad(`${w}: reads like investment advice`); });
 });
-const words = days[0].items.map(n => [n.t, n.w, n.so, n.q].join(" ")).join(" "); for (const x of ["delve", "game-changer", "game changer", "unlock", "landscape", "leverage the", "in today's", "—", "seamless", "robust"]) if (words.toLowerCase().includes(x)) bad(`Latest briefing uses "${x}". Write it plainly.`);
+const words = days[0].items.map(n => [n.t, n.w, n.so, n.q].join(" ")).join(" "); const banned = ["delve", "game-changer", "game changer", "unlock", "landscape", "leverage the", "in today's", "—", "seamless", "robust"]; for (const x of banned) if (words.toLowerCase().includes(x)) bad(`Latest briefing uses "${x}". Write it plainly.`);
+
+const lessons = JSON.parse(read("src/lessons.json")).lessons, old = existsSync(root + "archive/lessons.json") ? JSON.parse(read("archive/lessons.json")).lessons : [], ids = [...lessons, ...old].map(n => n.v?.id);
+if (!lessons.length || lessons.length > 30) bad(`Keep 1 to 30 lessons on the page (now ${lessons.length})`); if (new Set(ids).size !== ids.length) bad("The same video is used in two lessons");
+lessons.forEach((n, i) => { const w = `Lesson ${i + 1}`; for (const [f, m] of [["t", 60], ["q", 200], ["a", 320], ["w", 320]]) if (typeof n[f] !== "string" || !n[f].trim() || n[f].length > m) bad(`${w}: "${f}" must be 1 to ${m} characters`);
+  if (!["Structure", "Numbers", "Estimating", "Communicating", "Recommending", "Business sense", "Preparing"].includes(n.k)) bad(`${w}: unknown topic ${n.k}`); if (!iso.test(n.date) || n.date > today || (i && n.date > lessons[i - 1].date)) bad(`${w}: bad date, or not newest first`);
+  if (!/^[\w-]{11}$/.test(n.v?.id || "") || !n.v?.t || !n.v?.by || !iso.test(n.v?.d || "")) bad(`${w}: credit the video with its id, title, channel and date`); if (n.date === lessons[0].date) for (const x of banned) if ([n.t, n.q, n.a, n.w].join(" ").toLowerCase().includes(x)) bad(`${w} uses "${x}". Write it plainly.`); });
 
 /* ---------- page ---------- */
 const chrome = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => p && existsSync(p));

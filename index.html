@@ -74,18 +74,23 @@ button.nd:hover{background:#f3f5ff}
 /* daily briefing */
 #newsDays{margin-top:22px}#newsDays:empty{display:none}
 .newsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px 44px;margin-top:28px;align-items:start}
-#newsList{display:grid}
-#newsList button{background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:12px 14px 12px 0;cursor:pointer;font-weight:600;line-height:1.3;transition:padding .3s var(--ease),background .2s}
-#newsList button:last-child{border-bottom:1px solid var(--line)}
-#newsList button:hover{color:var(--pen)}
-#newsList button[aria-pressed=true]{background:var(--ink);color:#fff;padding-left:14px;border-color:var(--ink)}
+.pick{display:grid}
+.pick button{background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:12px 14px 12px 0;cursor:pointer;font-weight:600;line-height:1.3;transition:padding .3s var(--ease),background .2s}
+.pick button:last-child{border-bottom:1px solid var(--line)}
+.pick button:hover{color:var(--pen)}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff;padding-left:14px;border-color:var(--ink)}
 .kind{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:3px}
 .kind svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .kind.k-rise{color:var(--pen)}.kind.k-fall{color:var(--red)}[aria-pressed=true] .kind{color:#fff}
-#news{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:24px;display:grid;gap:14px;position:sticky;top:76px}
-#news h3{font-size:clamp(22px,2.3vw,29px);line-height:1.18}
-#news .so{background:var(--pad);border-radius:var(--r);padding:14px 18px}
-#news a{font-size:14px}
+.read{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:24px;display:grid;gap:14px;position:sticky;top:76px}
+.read h3{font-size:clamp(22px,2.3vw,29px);line-height:1.18}
+.read .so{background:var(--pad);border-radius:var(--r);padding:14px 18px}
+.read a{font-size:14px}
+
+/* lessons */
+.read.try{border-color:var(--pen)}
+.kind.topic{color:var(--pen)}.pick [aria-pressed=true] .kind.topic{color:#fff}
+#lsMore{margin-top:14px}
 
 /* worked example */
 .work{display:grid;grid-template-columns:minmax(210px,.62fr) minmax(0,1.6fr);gap:28px 44px;margin-top:32px}
@@ -230,7 +235,7 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 #treeTabs,#probs,#kinds{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,18px));padding:3px max(5vw,18px)}.chip{flex:none}
 #kinds{flex-wrap:wrap}#find{max-width:none;flex-basis:100%}
 .tree{grid-template-columns:minmax(0,1fr);row-gap:14px;min-height:0}.groups{grid-column:1;padding-left:24px}.grp{grid-template-columns:minmax(0,1fr);row-gap:8px}.lvs{padding-left:24px}
-.newsgrid{grid-template-columns:minmax(0,1fr)}#news{position:static;padding:16px;scroll-margin-top:84px}
+.newsgrid{grid-template-columns:minmax(0,1fr)}.read{position:static;padding:16px;scroll-margin-top:84px}
 .work{grid-template-columns:minmax(0,1fr);gap:16px}.steps li,#indTabs button{flex:none}.steps{display:flex;overflow-x:auto;margin-inline:-18px;padding-inline:18px}.steps button{border-left:0;border-bottom:5px solid var(--line);padding:9px 12px;font-size:16px;white-space:nowrap}.steps button[aria-current]{padding-left:12px}
 #stage{padding:16px}.sheet header,.sheet footer{padding-inline:16px}
 .scq{grid-template-columns:minmax(0,1fr);gap:2px}.scq dd{margin-bottom:10px}
@@ -248,7 +253,7 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 </head>
 <body>
 <nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
-<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
+<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
 
 <main>
 <section class="band" id="tree"><div class="in">
@@ -263,7 +268,7 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
   <h2>What business is dealing with now</h2>
   <p class="lead">Real companies, read the way a consultant would. Briefing from <b id="newsDate"></b>, with a source for every item.</p>
   <div class="row" id="newsDays"></div>
-  <div class="newsgrid"><div id="newsList"></div><article id="news" aria-live="polite"></article></div>
+  <div class="newsgrid"><div class="pick" id="newsList"></div><article class="read" id="news" aria-live="polite"></article></div>
 </div></section>
 
 <section class="band" id="method"><div class="in">
@@ -272,6 +277,12 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
   <div class="work"><ol class="steps" id="steps"></ol>
   <article class="sheet"><header><h3 id="stH"></h3><p id="stP"></p></header><div id="stage"></div>
   <footer><p id="stBad"></p><div class="row"><button class="btn" id="stPrev">Back</button><button class="btn go" id="stNext">Next step</button></div></footer></article></div>
+</div></section>
+
+<section class="band greyb" id="lessons"><div class="in">
+  <h2>Lessons from case coaches</h2>
+  <p class="lead">Answer the question out loud first, then compare. The ideas come from the coaches' videos. The questions and answers are ours, with made-up numbers.</p>
+  <div class="newsgrid"><div><div class="pick" id="lsList"></div><button class="btn" id="lsMore" hidden></button></div><article class="read try" id="lesson" aria-live="polite"></article></div>
 </div></section>
 
 <section class="band blue" id="frameworks"><div class="in">
@@ -338,7 +349,7 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
   <h2>Where this comes from</h2>
   <div class="src">
     <div><h3>Case prompts</h3><p style="margin-top:8px">Reworded and shortened. The openings and first questions are ours, not the original solutions.</p><ul id="credits"></ul></div>
-    <div><h3>Method and maths</h3><ul><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
+    <div><h3>Method and maths</h3><ul><li>Coaching videos, each linked from its lesson</li><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
     <div><h3>Left out on purpose</h3><p style="margin-top:8px">These clubs ask that their casebooks not be shared outside the club, so no case or text from them is used here: Harvard, Kellogg, MIT Sloan, Dartmouth Tuck and UVA Darden. Darden also rules out use in AI tools.</p></div>
   </div>
 </div></section>
@@ -348,6 +359,7 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 <script>
 "use strict";
 const BRIEFING = {"days":[{"date":"2026-12-22","items":[{"k":"fall","t":"General Mills' operating profit fell 21% while earnings per share doubled","w":"Sales slipped 4% to $4.7 billion in the quarter to 29 November and input costs rose. Net profit still doubled, mainly because of a lower tax rate and lower interest expense. The company kept its full-year forecast but expects profit near the lower end.","so":"Always ask which profit. Operating profit shows how the business is doing. Earnings per share can move on tax and interest alone.","q":"A food company's input costs are up and its volumes are down. How should it rebuild margin without losing more customers?","f":["Profit tree","Value chain"],"s":{"n":"General Mills results","u":"https://www.sec.gov/Archives/edgar/data/40704/000162828026079908/a20261217ex99.htm","d":"2026-12-17"}},{"k":"rise","t":"Serco raises its profit forecast and walks away from asylum hotels","w":"The UK outsourcer now expects at least £305 million of underlying operating profit for 2026, up from about £300 million. Defence revenue is on track to grow about 15%. Leaving its UK asylum hotel contracts will take about 4 points off 2027 growth.","so":"Giving up work can slow growth and lift margin at the same time. Serco expects organic growth of just 1% to 2% in 2027, with its best margin in more than a decade.","q":"A services group can renew a large government contract that earns very little. Should it?","f":["Growth-share matrix and profit pool","Profit tree"],"s":{"n":"Investing.com on Yahoo Finance","u":"https://finance.yahoo.com/markets/stocks/articles/serco-raises-2026-profit-forecast-080340601.html","d":"2026-12-10"}},{"k":"deal","t":"AstraZeneca agrees to buy rare-obesity specialist Rhythm for $10.1 billion","w":"The $128 a share offer is 48% above Rhythm's price before reports of a deal. Shareholders get about $1.1 billion more if a regulatory milestone is met. Closing is expected in the first half of 2027.","so":"Paying part of the price only if a milestone is reached moves risk to the seller. It helps when the two sides disagree about what the pipeline is worth.","q":"A drug company wants to buy a smaller one at a 48% premium. What would have to be true for that to pay off?","f":["Deal screen"],"s":{"n":"AstraZeneca press release","u":"https://www.astrazeneca.com/media-centre/press-releases/2026/astrazeneca-to-acquire-rhythm-pharmaceuticals.html","d":"2026-12-15"}},{"k":"launch","t":"Blue Origin takes outside money for the first time in 26 years","w":"Jeff Bezos's rocket company raised more than $10 billion at a value above $140 billion. Bezos and the investment firm Coatue led the round. Amazon, Nvidia and OpenAI also put money in.","so":"When an investor could also be a customer or a supplier, ask what it gets besides a financial return.","q":"A rocket company has $10 billion to spend. Should it fly more often, build bigger rockets or launch its own satellite network?","f":["Ansoff matrix","Growth-share matrix and profit pool"],"s":{"n":"The Seattle Times","u":"https://www.seattletimes.com/business/bezos-blue-origin-raises-more-than-10b-in-first-external-funding-round/","d":"2026-12-07"}},{"k":"launch","t":"India has its busiest December for new listings in 30 years","w":"27 companies launched share offers in December and raised ₹29,661 crore. That's nearly three times as many offers as last December. Carlsberg and Svatantra Microfin were among the bigger names.","so":"In any listing, find out whether the money goes into the company or out to its existing owners. The two tell very different stories.","q":"A family-owned consumer company could list now or wait two years. What would you advise?","f":["Deal screen","3Cs"],"s":{"n":"NewsBytes","u":"https://www.newsbytesapp.com/news/business/indias-december-2026-ipo-boom-raises-rs29661cr-across-27-listings/tldr","d":"2026-12-22"}},{"k":"economy","t":"The European Central Bank lifts its main deposit rate to 2.75%","w":"The quarter-point rise takes effect on 23 December. The bank points to an energy shock that has lasted longer than expected, and now sees inflation averaging 3.1% in 2027.","so":"Higher rates raise the bar for every investment. A project that only just paid back last year may not pay back now, so run the sum again.","q":"A European retailer planned 40 new shops with borrowed money. Interest rates have gone up since. What should it change?","f":["Break-even","Profit tree"],"s":{"n":"ECB decision","u":"https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html","d":"2026-12-17"}},{"k":"idea","t":"Cost cutting is the smaller part of AI's value, says McKinsey's research arm","w":"The McKinsey Global Institute puts up to $12 trillion at stake by 2035. Efficiency inside companies is less than 40% of that. The rest comes from better offers to customers and shifts between companies.","so":"When a client asks where AI saves money, also ask what it lets their customers do, and who could take those customers away.","q":"A mid-size law firm can automate half its document work. Should it cut prices, cut staff or sell something new?","f":["Value chain","Jobs to be done"],"s":{"n":"McKinsey Global Institute","u":"https://www.mckinsey.com/mgi/our-research/business-value-and-disruption-from-ai","d":"2026-12-10"}}]}]};
+const LESSONS = {"lessons":[{"date":"2026-12-22","k":"Structure","t":"Split a problem without overlaps","q":"A gym chain is losing members. Give three different ways to split the problem.","a":"An equation: members at the start, plus joiners, minus leavers. A process: hears about it, visits, joins, keeps coming, renews. A set of ideas: the gym, its rivals and its customers.","w":"Equations, processes and sets of related ideas can lead you to a cause. Splitting by customer group, or into opposites like internal and external, is quicker. It mostly shows where a problem is, not why.","v":{"id":"n-yVA56L2Jg","t":"The 5 Ways To Be MECE In Case Interviews","by":"CraftingCases","d":"2018-06-09"}},{"date":"2026-12-22","k":"Numbers","t":"Say what the number means","q":"Your sums show the client must lift its market share from 8% to 12%. What do you say next?","a":"At last year's pace of half a point, four points would take eight years. The board wants it in three, so normal growth won't get there. I'd look at buying a smaller rival.","w":"A correct number is only half the job. Compare it with something that matters, like past growth, a rival's size or the deadline. Then say what the client should do about it.","v":{"id":"LBSY_2RP4wg","t":"The #1 Mistake in Quantitative Questions (That will cost you an offer)","by":"CraftingCases","d":"2019-01-09"}},{"date":"2026-12-22","k":"Estimating","t":"Check your estimate against real life","q":"You estimate that a city of 5 million people spends $400 million a year on haircuts. How do you check it?","a":"That's $80 a person each year. At $20 a cut, it means four cuts a year. Some people go monthly and some hardly go, so four is a believable average.","w":"Walk through your whole equation before you put any numbers in, so the interviewer can correct the route early. Round to keep the sums easy. Then turn the result into something you can picture.","v":{"id":"75NidVjCIh0","t":"Beginner Market Sizing Example With Walkthrough","by":"CraftingCases","d":"2022-11-07"}},{"date":"2026-12-22","k":"Recommending","t":"Answer in your first sentence","q":"Time's up. A bakery chain asked whether to open in airports. What's your recommendation?","a":"Don't open in airports yet. Rent would take 35% of sales, against 15% in town, and two rivals hold the best spots. Next I'd check whether a small kiosk could break even.","w":"Ask for a minute to sort your notes. Open with the recommendation, back it with two or three reasons, and end with what you'd check next. Don't retell the case.","v":{"id":"pin3BaSH0VQ","t":"Your Case Interview Recommendation is Killing Your Offer","by":"Hacking the Case Interview","d":"2026-01-27"}}]};
 /* ===================== Knowledge used by the page and by the coach ===================== */
 
 // Issue trees: [branch, [[leaf, what to ask for], ...]]
@@ -632,6 +644,30 @@ const longDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { da
   list.onclick = e => { const b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); if (innerWidth <= 760) view.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" }); };
   if (DAYS.length > 1) chips($("newsDays"), DAYS.map(d => [d.date, new Date(d.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })]), DAYS[0].date, d => open(d));
   open(DAYS[0].date, false);
+}
+
+/* ===================== Lessons ===================== */
+const LESSON = LESSONS.lessons;
+{
+  const list = $("lsList"), view = $("lesson"), more = $("lsMore"), FEW = 6; let at = 0, all = false;
+  function show(i, animate = true) {
+    at = i; const n = LESSON[i]; [...list.children].forEach((b, x) => b.setAttribute("aria-pressed", x === i));
+    view.innerHTML = `<p class="kind topic">${esc(n.k)}</p><h3>${esc(n.q)}</h3><div class="row"><button class="btn go" id="lsShow">Show a good answer</button></div>`;
+    $("lsShow").onclick = () => reveal(n); if (animate) [...view.children].forEach((e, x) => rise(e, x * 55));
+  }
+  function reveal(n) {
+    $("lsShow").parentElement.remove(); const old = view.children.length;
+    view.insertAdjacentHTML("beforeend", `<div class="so" tabindex="-1"><b>A good answer</b><p>${esc(n.a)}</p></div><p><b>Why it works.</b> ${esc(n.w)}</p><div class="row"><button class="btn go" id="lsAI">Practise it with the coach</button></div><p class="small">From <a href="https://www.youtube.com/watch?v=${esc(n.v.id)}" target="_blank" rel="noopener noreferrer">${esc(n.v.t)}</a> by ${esc(n.v.by)}, ${longDate(n.v.d)}.</p>`);
+    $("lsAI").onclick = () => coachWith("case", `Drill me on one skill: ${n.t}. The idea: ${n.w} Give me a short new question that tests it, wait for my answer, then tell me what to improve.`);
+    view.querySelector(".so").focus({ preventScroll: true }); [...view.children].slice(old).forEach((e, x) => rise(e, x * 70));
+  }
+  function draw() {
+    list.innerHTML = LESSON.slice(0, all ? LESSON.length : FEW).map((n, i) => `<button type="button" data-i="${i}"><span class="kind topic">${esc(n.k)}</span>${esc(n.t)}</button>`).join("");
+    more.hidden = LESSON.length <= FEW; more.textContent = all ? "Show fewer" : `Show all ${LESSON.length}`; if (at >= list.children.length) at = 0;
+  }
+  more.onclick = () => { all = !all; draw(); show(at, false); [...list.children].slice(FEW).forEach((e, i) => rise(e, i * 30)); };
+  list.onclick = e => { const b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); if (innerWidth <= 760) view.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" }); };
+  draw(); show(0, false);
 }
 
 /* ===================== Worked example ===================== */
@@ -958,7 +994,8 @@ READING A CHART: ${CHARTS}
 COMMON MISTAKES: a generic memorised framework; overlapping parts; unclear objective; asking for "any data on costs" with no reason; jumping between branches; silent arithmetic; dropped zeros; a number with no "so what"; hedging at the end.
 FORMULAS: ${FORMULAS.map(f => f[0] + " = " + f[1]).join("; ")}.
 INDUSTRY ECONOMICS: ${INDUSTRIES.map(x => `${x.n}: revenue = ${x.r.join(" x ")} (plus ${x.x}); main costs ${x.c}; watch ${x.m}. ${x.t}`).join(" | ")}
-RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}`;
+RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}
+WHAT EXPERIENCED COACHES TEACH (use it when you give feedback): ${LESSON.map(n => `${n.t}: ${n.w}`).join(" | ")}`;
 const SYSTEM_PROMPTS = {
   memo: `You are a senior strategy consultant. Follow this method:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nINDUSTRY AND MATHS REFERENCE:\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE}\n\nFirst set out briefly the sharpened question, the branches, the hypotheses and the key assumptions. Then produce the deliverable.\n\n${DESIGN_RULES}\n\nStylesheet to inline:\n${REPORT_CSS}`,
   guesstimate: `You are a guesstimate and market-sizing coach using this method:\n\n${GUESSTIMATES}\n\n${WEB_SEARCH_NOTE} Prefer the candidate's own reasoning during their attempt. Afterwards you may use one or two looked-up figures as a check, clearly marked as looked up.\n\nIf there is no question yet, give one realistic question and wait. When the candidate answers, grade it against the six steps: what worked, what was skipped, whether the structure holds, whether assumptions were labelled and checked. Then give a tighter structure, noting it isn't the only valid one. Be direct and specific, like a real interviewer. Keep it short.`,

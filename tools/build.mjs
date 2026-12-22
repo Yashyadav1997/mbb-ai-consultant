@@ -6,8 +6,8 @@ const put = (s, mark, text) => { if (s.split(mark).length !== 2) throw new Error
 
 export function build() {
   // "<" is escaped so text from the news can never close the script tag
-  const news = JSON.stringify(JSON.parse(read("src/briefing.json"))).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
-  const js = `const BRIEFING = ${news};\n${read("src/data.js")}\n${put(read("src/app.js"), "/*PROMPTS*/", read("src/prompts.js"))}`;
+  const data = f => JSON.stringify(JSON.parse(read(f))).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
+  const js = `const BRIEFING = ${data("src/briefing.json")};\nconst LESSONS = ${data("src/lessons.json")};\n${read("src/data.js")}\n${put(read("src/app.js"), "/*PROMPTS*/", read("src/prompts.js"))}`;
   if (/<\/script/i.test(js)) throw new Error("A script would be cut short by </script");
   return `<!DOCTYPE html>
 <html lang="en">
