@@ -20,8 +20,9 @@ h3{font-size:20px;line-height:1.25;font-weight:700}
 h2,.read h3,.card .q,#gQ,.drill form .q{text-wrap:balance}.lead,.read p{text-wrap:pretty}
 a{color:inherit;text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.blue :focus-visible,.dark :focus-visible{outline-color:var(--pad)}
+/* Keyboard outline: yellow on dark surfaces, blue on light ones. Set --ring on any new coloured surface. */
+:root,.chat,.fw{--ring:var(--pen)}.blue,.dark,.drill form,.clock,.fw.off{--ring:var(--pad)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .band{padding:clamp(48px,6vw,88px) max(5vw,18px)}
 .in{max-width:1200px;margin:0 auto}
 .lead{margin-top:14px;max-width:62ch;color:var(--soft);font-size:17px}
@@ -149,7 +150,7 @@ button.nd:hover{background:#f3f5ff}
 .fw ul{list-style:none;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px}
 .fw li{background:var(--grey);border-radius:4px;padding:3px 9px;font-size:14px;font-weight:500}
 .fw.off{background:#3a57ca;color:#e6ebff}.fw.off ul,.fw.off .tip,.fw.off p{display:none}
-.fw h3 button{all:unset;cursor:pointer;border-radius:3px}.fw h3 button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}.fw.off h3 button:focus-visible{outline-color:var(--pad)}
+.fw h3 button{all:unset;cursor:pointer;border-radius:3px}.fw h3 button:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
 #fws>p{grid-column:1/-1;margin-top:14px;color:#dde4ff}
 .fw.off{padding:13px 20px;align-self:start}
 .fw .tip{font-size:15px}.fw .tip b{color:var(--red)}
