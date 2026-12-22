@@ -6,6 +6,7 @@ The rules for the routine that updates this site each morning. It may not change
 1. `git status --porcelain --untracked-files=no`. If anything is listed, the owner has unfinished edits. Stop and report. Don't commit, stash or discard them.
 2. `git pull --ff-only origin main`. If it fails, stop and report.
 3. Read `DESIGN.md`, `src/briefing.json` and the start of `src/data.js`.
+4. If `src/briefing.json` already has an entry for today, leave it alone unless something in it is wrong, and go on to section 3. Never add a second entry for the same day.
 
 ## 2. Business briefing, every day
 Search for real business news from the last few days, then write 5 to 8 items in `src/briefing.json`, as a new entry at the top of `days`.
