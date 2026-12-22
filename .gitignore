@@ -1,0 +1,6 @@
+# Copyrighted PDFs, kept for personal reference. Never publish these.
+casebooks/
+.DS_Store
+
+# Early test reports, kept on this computer only
+test-cases/

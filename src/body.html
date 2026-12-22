@@ -1,0 +1,98 @@
+<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
+<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
+
+<main>
+<section class="band" id="tree"><div class="in">
+  <div class="top"><h1>Practise consulting cases, from first question to final answer</h1>
+  <p>Pick a problem and watch it break into parts. Then click a possible cause to confirm it, and again to rule it out. That's most of what a case interview tests.</p></div>
+  <div class="row" id="treeTabs"></div>
+  <div class="tree" id="treeBox"></div>
+  <div class="verdict"><p id="verdict" aria-live="polite"></p><div class="row"><button class="btn" id="treeClear">Clear</button><button class="btn go" id="treePlay">Show me one</button></div></div>
+</div></section>
+
+<section class="band greyb" id="news-section"><div class="in">
+  <h2>What business is dealing with now</h2>
+  <p class="lead">Real companies, read the way a consultant would. Briefing from <b id="newsDate"></b>, with a source for every item.</p>
+  <div class="row" id="newsDays"></div>
+  <div class="newsgrid"><div id="newsList"></div><article id="news" aria-live="polite"></article></div>
+</div></section>
+
+<section class="band" id="method"><div class="in">
+  <h2>One case, worked all the way through</h2>
+  <p class="lead">Tramline is a chain of 40 coffee shops. Its profit fell from $12M to $8M in a year. The company and its numbers are made up, but the seven steps are the ones consultants use.</p>
+  <div class="work"><ol class="steps" id="steps"></ol>
+  <article class="sheet"><header><h3 id="stH"></h3><p id="stP"></p></header><div id="stage"></div>
+  <footer><p id="stBad"></p><div class="row"><button class="btn" id="stPrev">Back</button><button class="btn go" id="stNext">Next step</button></div></footer></article></div>
+</div></section>
+
+<section class="band blue" id="frameworks"><div class="in">
+  <h2>Which framework fits your problem?</h2>
+  <p class="lead">Choose the problem and the ones that help move to the front. Take one or two, then rename the parts to suit the client. Interviewers notice a memorised list.</p>
+  <div class="row" id="probs"></div><div id="fws"></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="in">
+  <h2>See what moves the numbers</h2>
+  <p class="lead">Drag the sliders. Case maths gets easier once you've watched which lever matters.</p>
+  <div class="labs">
+    <div class="lab"><h3>Profit and break-even</h3><div><div class="big" id="pfBig"></div><p id="pfSay"></p></div>
+      <div class="sls" id="pfS"></div><svg id="be" role="img" aria-label="Revenue and total cost by units sold, crossing at break-even"></svg>
+      <div><p style="font-weight:600;margin-bottom:8px">If you improve one thing by 1%, profit changes by</p><div class="sens" id="pfSens"></div></div></div>
+    <div class="lab"><h3>The slowest step sets the pace</h3><div><div class="big" id="btBig"></div><p id="btSay" aria-live="polite"></p></div>
+      <canvas id="line" role="img" aria-label="Customers moving through four steps of a coffee shop, queuing at the slowest"></canvas>
+      <div class="sls" id="btS"></div><p class="small">One second here is one minute in the shop.</p></div>
+  </div>
+  <div class="drill">
+    <form id="drill"><h3>Mental maths</h3><p class="q" id="drQ"></p><div class="row"><input id="drA" inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button class="btn go">Check</button><button class="btn" type="button" id="drN" style="color:var(--ink)">Skip</button></div>
+    <p id="drMsg" aria-live="polite"></p><div class="score"><div><b id="drR">0</b>right</div><div><b id="drS">0</b>in a row</div><div><b id="drT">0s</b>on this one</div></div><div class="fracs"><b>Fractions to memorise</b><div id="fracs"></div></div></form>
+    <div><h3 style="margin-bottom:8px">Formulas worth knowing cold</h3><table class="forms" id="forms"></table></div>
+  </div>
+</div></section>
+
+<section class="band yellow" id="guesstimates"><div class="in">
+  <h2>Guesstimates</h2>
+  <p class="lead">Settle the unit, place and period. Pick a structure you can picture. Round hard, multiply through, then check the answer a second way.</p>
+  <div class="guess"><div><p id="gQ"></p>
+    <form class="yours" id="gF"><input id="gA" autocomplete="off" aria-label="Your estimate" placeholder="Your estimate, like 40m"><button class="btn go">Compare</button></form>
+    <p id="gMsg" aria-live="polite" style="min-height:3.1em;margin-bottom:14px"></p>
+    <div class="row"><button class="btn" id="gN">New question</button><button class="btn" id="gAI">Work on it with the coach</button></div></div>
+    <div class="model" id="gM"></div></div>
+</div></section>
+
+<section class="band greyb" id="cases"><div class="in">
+  <h2><span id="caseN"></span> cases to practise</h2>
+  <p class="lead">Each one is a single line, the way first rounds often start. Say your structure aloud before you look at ours.</p>
+  <div class="deal"><article class="card" id="card"></article>
+    <aside class="clock"><h3>Case clock</h3><div class="big" id="ckT">25:00</div><p id="ckS">A typical case runs about 25 minutes.</p><ol id="ckL"></ol><div class="row"><button class="btn go" id="ckGo">Start</button><button class="btn" id="ckR" style="color:var(--ink)">Reset</button></div></aside></div>
+  <div class="row" id="kinds"></div><p class="small" id="count" style="margin-bottom:8px"></p><ul id="list"></ul>
+</div></section>
+
+<section class="band" id="industries"><div class="in">
+  <h2>How each industry makes money</h2>
+  <p class="lead">Know the revenue equation and your structure already sounds like the client's business.</p>
+  <div class="inds"><div id="indTabs"></div><div id="ind"></div></div>
+</div></section>
+
+<section class="band dark" id="coach"><div class="in">
+  <h2>Practise with an AI coach</h2>
+  <p class="lead">It runs on Claude with your own API key. The key and your messages go from this browser straight to Anthropic, and there's no server in between. Anthropic charges your account for what you use.</p>
+  <div class="coach"><div class="modes" id="modes">
+    <label for="apiKey">Claude API key<input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…"></label>
+    <div class="row"><button class="btn" id="kSave" style="color:var(--ink)">Remember key</button><button class="btn" id="kForget" style="color:var(--ink)">Forget</button></div>
+    <p class="small" style="color:#c3c7d6" id="kMsg" aria-live="polite">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+    <label for="model">Model<select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (balanced)</option><option value="claude-opus-5-5">Claude Opus 5.5 (strongest, costs more)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option></select></label>
+    <label class="ck"><input type="checkbox" id="web" checked><span>Let it search the web for current facts. Searches cost extra.</span></label></div>
+    <div class="chat"><div id="log" aria-live="polite"></div><form class="say" id="say"><textarea id="msg" aria-label="Message" rows="2"></textarea><button class="btn go" id="send">Send</button></form></div></div>
+</div></section>
+
+<section class="band" id="sources"><div class="in">
+  <h2>Where this comes from</h2>
+  <div class="src">
+    <div><h3>Case prompts</h3><p style="margin-top:8px">Reworded and shortened. The openings and first questions are ours, not the original solutions.</p><ul id="credits"></ul></div>
+    <div><h3>Method and maths</h3><ul><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
+    <div><h3>Left out on purpose</h3><p style="margin-top:8px">These clubs ask that their casebooks not be shared outside the club, so no case or text from them is used here: Harvard, Kellogg, MIT Sloan, Dartmouth Tuck and UVA Darden. Darden also rules out use in AI tools.</p></div>
+  </div>
+</div></section>
+</main>
+<footer class="end"><div class="in small">MIT licence. Not affiliated with McKinsey, BCG, Bain or any school named here.</div></footer>
+<dialog id="report" aria-label="Strategy memo"><header><b>Strategy memo</b><div class="row"><button class="btn" id="rpSave">Download</button><button class="btn go" id="rpClose">Close</button></div></header><iframe id="frame" sandbox="" title="Strategy memo"></iframe></dialog>

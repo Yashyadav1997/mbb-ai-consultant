@@ -1,63 +1,78 @@
 # MBB AI Consultant
 
-A single, self-contained `index.html` — no build step, no backend, no
-dependencies — that bundles:
+A one-page site for practising consulting cases. The page is a single `index.html` with no server and no dependencies. A routine adds a sourced business briefing each day.
 
-- The MBB ("McKinsey/Bain/BCG") structured problem-solving method: SCQA,
-  MECE issue trees, hypothesis-driven analysis, and the Pyramid Principle.
-- A framework library (Five Forces, 3Cs, 7S, Value Chain, Growth-Share
-  Matrix, Cost/Profit Driver Tree, JTBD, deal screens...).
-- The six-step guesstimate/market-sizing method, plus a client-side
-  practice-question generator (works offline, no API key needed).
-- Three live AI agents — **Strategy Memo**, **Guesstimate Coach**, and
-  **Case Interview Coach** — that call Claude's Messages API directly from
-  your browser, using your own API key.
+## What's on the page
+
+- **Issue trees.** Six common problems. Click a cause to confirm it or rule it out, and the page tells you what to test next.
+- **News.** Five to eight real business stories a day: profits up and down, new businesses, deals, the economy and new thinking. Each has a source, a lesson and a case question.
+- **Method.** One made-up case worked through seven steps.
+- **Frameworks.** 14 of them. Pick your problem and the useful ones move to the front.
+- **Numbers.** A profit and break-even simulator, a bottleneck simulator, endless maths drills and a formula sheet.
+- **Guesstimates.** 20 questions. Commit to a number, then compare it with a model you can adjust.
+- **Cases.** 37 one-line prompts, each with a suggested opening and first question, plus a 25-minute case clock.
+- **Industries.** How 12 industries make money.
+- **AI coach.** Case interviewer, guesstimate coach and strategy memo writer. Needs your own Claude API key.
+
+Everything except the coach works offline. Animation turns off if your device asks for reduced motion.
 
 ## Running it
 
-Just open `index.html` in a browser, or host it anywhere static (GitHub
-Pages, Netlify, a plain file server). There is nothing to build or install.
+Open `index.html` in a browser, or put it on any static host.
 
-## Using the agents
+## Using the AI coach
 
 1. Get a Claude API key at [console.anthropic.com](https://console.anthropic.com/).
-2. Paste it into the "Claude API key" field under **Run an agent**. It's
-   stored only in your browser's `localStorage` (or in memory for the
-   session, if your browser blocks that) and sent directly to
-   `api.anthropic.com` — never to any server of ours, because there isn't
-   one. Open the page's source to verify that yourself.
-3. Pick a mode and go.
+2. Paste it into the key box. It's only saved if you press **Remember key**, and then only in that browser.
+3. Pick a mode and press Send.
 
-This works because Anthropic's API supports direct browser calls via the
-`anthropic-dangerous-direct-browser-access` header — see
-[Simon Willison's writeup](https://simonwillison.net/2024/Aug/23/anthropic-dangerous-direct-browser-access/)
-for background. Your key never leaves your machine except in that one
-request to Anthropic.
+The key and your messages go straight from your browser to `api.anthropic.com`, using Anthropic's `anthropic-dangerous-direct-browser-access` header. Don't save a key on a shared computer. You pay Anthropic for what you use, and web searches cost extra.
 
-## Deploying to GitHub Pages
+## Changing it
+
+Edit the files in `src/`, not `index.html`. You need Node 22 or later and Google Chrome.
+
+| Path | What it's for |
+| --- | --- |
+| `src/briefing.json` | The news, newest day first |
+| `src/data.js` | Frameworks, cases, guesstimates, industries |
+| `src/app.js`, `src/style.css`, `src/body.html` | How the page works and looks |
+| `src/prompts.js` | What the coach is told |
+| `DAILY.md` | Rules for the daily update |
+| `DESIGN.md` | Design rules, and what's been learned so far |
+| `archive/` | Briefings older than 14 days |
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin <your-repo-url>
-git push -u origin main
+node tools/build.mjs    # rebuild index.html
+node tools/check.mjs    # test it on desktop, tablet and phone sizes
 ```
 
-Then enable GitHub Pages in the repo's Settings → Pages, serving from the
-`main` branch root. The site will be live at
-`https://<you>.github.io/<repo>/`.
+`tools/publish.sh "What changed"` does both, then commits and pushes. It stops if any check fails.
 
-## Where the knowledge came from
+## The daily update
 
-The method is synthesized from widely-taught, convergent MBB practice —
-not copied from any single source. See the in-page **Resources** section
-(books, YouTube channels, and case-prep creators) for the sources used as
-background, and the companion Claude Skill in this repository's history
-(`.claude/skills/mckinsey-consultant/`) for the fuller reference docs this
-page's knowledge base was condensed from.
+A scheduled task in the Claude desktop app follows `DAILY.md`. It reads the news, writes the briefing, makes at most one small design improvement and publishes if every check passes. The news items are written by AI from the linked sources, so check the source before relying on a number. Nothing here is investment advice.
 
-## License
+`.gitignore` keeps `casebooks/` out of git because those PDFs are copyrighted. Don't remove that line.
 
-MIT — see [LICENSE](LICENSE).
+## Sources
+
+The case prompts are reworded to one line each. The suggested openings and first questions were written for this page.
+
+| Source | Prompts |
+| --- | --- |
+| Reels by `@kashishmalhotra_` on Instagram | 17 |
+| Cornell Johnson | 4 |
+| Chicago Booth | 3 |
+| IIM Ahmedabad, INSEAD, NYU Stern, Duke Fuqua, Michigan Ross, Wharton | 2 each |
+| Yale | 1 |
+
+The Booth, Ross, Fuqua, Stern, Wharton and Johnson books also informed the interview, industry and maths notes.
+
+**Not used:** Harvard, Kellogg, MIT Sloan, Dartmouth Tuck and UVA Darden. Their notices limit the books to club members, and Darden also rules out use in AI tools. An earlier version of this page included five prompts from Kellogg and MIT Sloan. They've been removed.
+
+Not affiliated with McKinsey, BCG, Bain or any school named here.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

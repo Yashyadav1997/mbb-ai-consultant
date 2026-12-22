@@ -1,0 +1,44 @@
+{
+  "days": [
+    {
+      "date": "2026-12-22",
+      "items": [
+        { "k": "fall", "t": "General Mills' operating profit fell 21% while earnings per share doubled",
+          "w": "Sales slipped 4% to $4.7 billion in the quarter to 29 November and input costs rose. Net profit still doubled, mainly because of a lower tax rate and lower interest expense. The company kept its full-year forecast but expects profit near the lower end.",
+          "so": "Always ask which profit. Operating profit shows how the business is doing. Earnings per share can move on tax and interest alone.",
+          "q": "A food company's input costs are up and its volumes are down. How should it rebuild margin without losing more customers?",
+          "f": ["Profit tree", "Value chain"], "s": { "n": "General Mills results", "u": "https://www.sec.gov/Archives/edgar/data/40704/000162828026079908/a20261217ex99.htm", "d": "2026-12-17" } },
+        { "k": "rise", "t": "Serco raises its profit forecast and walks away from asylum hotels",
+          "w": "The UK outsourcer now expects at least £305 million of underlying operating profit for 2026, up from about £300 million. Defence revenue is on track to grow about 15%. Leaving its UK asylum hotel contracts will take about 4 points off 2027 growth.",
+          "so": "Giving up work can slow growth and lift margin at the same time. Serco expects organic growth of just 1% to 2% in 2027, with its best margin in more than a decade.",
+          "q": "A services group can renew a large government contract that earns very little. Should it?",
+          "f": ["Growth-share matrix and profit pool", "Profit tree"], "s": { "n": "Investing.com on Yahoo Finance", "u": "https://finance.yahoo.com/markets/stocks/articles/serco-raises-2026-profit-forecast-080340601.html", "d": "2026-12-10" } },
+        { "k": "deal", "t": "AstraZeneca agrees to buy rare-obesity specialist Rhythm for $10.1 billion",
+          "w": "The $128 a share offer is 48% above Rhythm's price before reports of a deal. Shareholders get about $1.1 billion more if a regulatory milestone is met. Closing is expected in the first half of 2027.",
+          "so": "Paying part of the price only if a milestone is reached moves risk to the seller. It helps when the two sides disagree about what the pipeline is worth.",
+          "q": "A drug company wants to buy a smaller one at a 48% premium. What would have to be true for that to pay off?",
+          "f": ["Deal screen"], "s": { "n": "AstraZeneca press release", "u": "https://www.astrazeneca.com/media-centre/press-releases/2026/astrazeneca-to-acquire-rhythm-pharmaceuticals.html", "d": "2026-12-15" } },
+        { "k": "launch", "t": "Blue Origin takes outside money for the first time in 26 years",
+          "w": "Jeff Bezos's rocket company raised more than $10 billion at a value above $140 billion. Bezos and the investment firm Coatue led the round. Amazon, Nvidia and OpenAI also put money in.",
+          "so": "When an investor could also be a customer or a supplier, ask what it gets besides a financial return.",
+          "q": "A rocket company has $10 billion to spend. Should it fly more often, build bigger rockets or launch its own satellite network?",
+          "f": ["Ansoff matrix", "Growth-share matrix and profit pool"], "s": { "n": "The Seattle Times", "u": "https://www.seattletimes.com/business/bezos-blue-origin-raises-more-than-10b-in-first-external-funding-round/", "d": "2026-12-07" } },
+        { "k": "launch", "t": "India has its busiest December for new listings in 30 years",
+          "w": "27 companies launched share offers in December and raised ₹29,661 crore. That's nearly three times as many offers as last December. Carlsberg and Svatantra Microfin were among the bigger names.",
+          "so": "In any listing, find out whether the money goes into the company or out to its existing owners. The two tell very different stories.",
+          "q": "A family-owned consumer company could list now or wait two years. What would you advise?",
+          "f": ["Deal screen", "3Cs"], "s": { "n": "NewsBytes", "u": "https://www.newsbytesapp.com/news/business/indias-december-2026-ipo-boom-raises-rs29661cr-across-27-listings/tldr", "d": "2026-12-22" } },
+        { "k": "economy", "t": "The European Central Bank lifts its main deposit rate to 2.75%",
+          "w": "The quarter-point rise takes effect on 23 December. The bank points to an energy shock that has lasted longer than expected, and now sees inflation averaging 3.1% in 2027.",
+          "so": "Higher rates raise the bar for every investment. A project that only just paid back last year may not pay back now, so run the sum again.",
+          "q": "A European retailer planned 40 new shops with borrowed money. Interest rates have gone up since. What should it change?",
+          "f": ["Break-even", "Profit tree"], "s": { "n": "ECB decision", "u": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html", "d": "2026-12-17" } },
+        { "k": "idea", "t": "Cost cutting is the smaller part of AI's value, says McKinsey's research arm",
+          "w": "The McKinsey Global Institute puts up to $12 trillion at stake by 2035. Efficiency inside companies is less than 40% of that. The rest comes from better offers to customers and shifts between companies.",
+          "so": "When a client asks where AI saves money, also ask what it lets their customers do, and who could take those customers away.",
+          "q": "A mid-size law firm can automate half its document work. Should it cut prices, cut staff or sell something new?",
+          "f": ["Value chain", "Jobs to be done"], "s": { "n": "McKinsey Global Institute", "u": "https://www.mckinsey.com/mgi/our-research/business-value-and-disruption-from-ai", "d": "2026-12-10" } }
+      ]
+    }
+  ]
+}

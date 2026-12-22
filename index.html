@@ -1,400 +1,856 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MBB AI Consultant — Structured Problem Solving, Guesstimates &amp; Case Practice</title>
-<meta name="description" content="A McKinsey/BCG/Bain-style structured problem-solving method, framework library, and guesstimate practice — plus three live AI agents (strategy memo, guesstimate coach, case interview coach) powered directly by your own Claude API key. No backend, open source, runs entirely in your browser." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBB AI Consultant</title>
+<meta name="description" content="Practise consulting cases in your browser: a sourced daily business briefing, interactive issue trees, simulators, guesstimates, maths drills, a case bank and an AI coach that uses your own Claude API key.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ffe680'/%3E%3Cpath d='M7 16h7M14 16l8-8M14 16h9M14 16l8 8' stroke='%231f3fbf' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
-/* =====================================================================
-   Design system — same "quiet, expensive memo" language as the reports
-   this tool generates: system fonts only, no gradients/emoji/shadows.
-   ===================================================================== */
-:root {
-  --ink: #16233d; --body: #2b2b2b; --muted: #6b6f76; --paper: #faf9f6;
-  --panel: #ffffff; --line: #e1ded5; --line-strong: #c9c5b8;
-  --accent: #8a6d3b; --accent-ink: #5a4626; --confirm: #2f6f5e; --reject: #9a3b32; --tag-bg: #eee9df;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "SF Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
-  --max-w: 960px;
-  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px; --space-6: 64px; --space-7: 96px;
+:root{color-scheme:light;--pad:#ffe680;--rule:rgba(31,63,191,.17);--ink:#191b28;--soft:#555a6b;--pen:#1f3fbf;--red:#cf2e36;--white:#fff;--grey:#eef0f5;--line:#cdd2de;--r:6px;
+--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:52px}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h1{font-size:clamp(32px,4vw,52px);line-height:1.06;font-weight:700;letter-spacing:-.02em;max-width:26ch;text-wrap:balance}
+h2{font-size:clamp(27px,3.2vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.015em;max-width:36ch}
+h3{font-size:20px;line-height:1.25;font-weight:700}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.blue :focus-visible,.dark :focus-visible{outline-color:var(--pad)}
+.band{padding:clamp(48px,6vw,88px) max(5vw,18px)}
+.in{max-width:1200px;margin:0 auto}
+.lead{margin-top:14px;max-width:62ch;color:var(--soft);font-size:17px}
+.blue{background:var(--pen);color:#fff}.blue .lead{color:#dde4ff}
+.yellow{background:var(--pad)}.yellow .lead{color:#4a4a3c}
+.greyb{background:var(--grey)}
+.dark{background:var(--ink);color:#fff}.dark .lead{color:#c3c7d6}
+.small{font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn,.chip{min-height:44px;border:2px solid var(--ink);background:var(--white);border-radius:var(--r);padding:8px 16px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s var(--ease),background .15s,color .15s}
+.btn:hover,.chip:hover{transform:translateY(-2px)}.btn:active,.chip:active{transform:translateY(1px)}
+.btn.go{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.chip{border-width:1.5px;padding:6px 14px;font-weight:500;background:transparent}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.blue .chip{border-color:#fff}.blue .chip[aria-pressed=true]{background:#fff;color:var(--pen)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:2px solid var(--ink)}
+.nav .in{display:flex;align-items:center;gap:22px;padding:0 max(5vw,18px);max-width:none}
+.nav b{white-space:nowrap}
+.nav b a{text-decoration:none}
+.links{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;padding:14px 11px;text-decoration:none;font-size:15px;font-weight:500}
+#ink{position:absolute;bottom:0;left:0;height:5px;width:100px;transform-origin:0 0;transform:scaleX(0);background:var(--red);transition:transform .35s var(--ease)}
+
+/* hero: legal pad and issue tree */
+#tree{background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px),var(--pad);position:relative;padding-top:clamp(30px,4vw,56px);padding-bottom:44px}
+#tree::before{content:"";position:absolute;inset:0 auto 0 max(calc(5vw - 26px),7px);width:4px;border:solid var(--red);border-width:0 1.5px;opacity:.55}
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px 48px;align-items:end}
+.top p{font-size:17px;max-width:52ch}
+#treeTabs{margin:26px 0 18px}
+.tree{position:relative;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr) minmax(0,1.25fr);column-gap:clamp(30px,5vw,76px);align-items:center;min-height:392px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tree path{fill:none;stroke:var(--pen);stroke-width:2.5;stroke-linecap:round;transition:stroke .3s,opacity .3s}
+.tree path.x{stroke:var(--ink);opacity:.25}.tree path.h{stroke:var(--red);stroke-width:4}
+.groups{grid-column:2/4;display:grid;gap:16px}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:clamp(30px,5vw,76px);align-items:center}
+.lvs{display:grid;gap:8px}
+.nd{position:relative;background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:9px 13px;font-weight:600;line-height:1.25;text-align:left;transition:background .25s,color .25s,opacity .25s,border-color .25s}
+.nd.root{background:var(--ink);color:#fff;font-size:19px;padding:16px}
+button.nd{cursor:pointer;width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500}
+button.nd:hover{background:#f3f5ff}
+.nd i{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;color:var(--soft)}
+.nd.x{background:transparent;border-color:rgba(25,27,40,.45);color:#4c4b3d}.nd.x span{text-decoration:line-through;text-decoration-thickness:2px}.nd.x i{color:#4c4b3d}
+.nd.h,button.nd.h:hover{background:var(--red);border-color:var(--red);color:#fff}.nd.h i{color:#fff}
+.verdict{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:12px 16px;min-height:76px}
+.verdict p{flex:1 1 380px;font-size:17px}
+
+/* daily briefing */
+#newsDays{margin-top:22px}#newsDays:empty{display:none}
+.newsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px 44px;margin-top:28px;align-items:start}
+#newsList{display:grid}
+#newsList button{background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:12px 14px 12px 0;cursor:pointer;font-weight:600;line-height:1.3;transition:padding .3s var(--ease),background .2s}
+#newsList button:last-child{border-bottom:1px solid var(--line)}
+#newsList button:hover{color:var(--pen)}
+#newsList button[aria-pressed=true]{background:var(--ink);color:#fff;padding-left:14px;border-color:var(--ink)}
+.kind{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:3px}
+.kind svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kind.k-rise{color:var(--pen)}.kind.k-fall{color:var(--red)}[aria-pressed=true] .kind{color:#fff}
+#news{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:24px;display:grid;gap:14px;position:sticky;top:76px}
+#news h3{font-size:clamp(22px,2.3vw,29px);line-height:1.18}
+#news .so{background:var(--pad);border-radius:var(--r);padding:14px 18px}
+#news a{font-size:14px}
+
+/* worked example */
+.work{display:grid;grid-template-columns:minmax(210px,.62fr) minmax(0,1.6fr);gap:28px 44px;margin-top:32px}
+.steps{list-style:none;padding:0;display:grid;align-content:start}
+.steps button{width:100%;text-align:left;background:none;border:0;border-left:5px solid var(--line);padding:11px 16px;font-size:18px;font-weight:600;cursor:pointer;color:var(--soft);transition:border-color .3s,color .3s,padding .3s var(--ease)}
+.steps button:hover{color:var(--ink)}
+.steps button[aria-current]{border-color:var(--red);color:var(--ink);padding-left:24px}
+.sheet{border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.sheet header{padding:20px 24px 16px}
+.sheet header p{margin-top:6px;max-width:66ch}
+#stage{background:var(--grey);padding:24px;min-height:330px;display:grid;align-content:center}
+.sheet footer{padding:13px 24px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+.sheet footer p{flex:1 1 300px;font-size:15px}
+.bad{color:var(--red);font-weight:700}
+.scq{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px 16px;font-size:17px}
+.scq dt{font-weight:700;color:var(--pen)}
+.mini{display:grid;gap:9px}.mini>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:9px 20px;align-items:center}
+.mini b,.mini span{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r);padding:9px 12px}
+.mini b{background:var(--ink);color:#fff}
+.conf{display:grid;gap:15px}.conf p{display:flex;justify-content:space-between;gap:14px;font-weight:500}
+.track{height:12px;background:#d6dae6;border-radius:6px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;background:var(--pen);transform-origin:0 0}
+.grid2{position:relative;height:290px;background:linear-gradient(90deg,transparent 49.8%,var(--line) 49.8% 50.2%,transparent 50.2%),linear-gradient(transparent 49.7%,var(--line) 49.7% 50.3%,transparent 50.3%),#fff;border:1.5px solid var(--ink);border-radius:var(--r)}
+.grid2 span{position:absolute;transform:translate(-50%,-50%);background:var(--pen);color:#fff;border-radius:var(--r);padding:6px 11px;font-size:14px;font-weight:600;line-height:1.2;text-align:center}
+.grid2 span.top1{background:var(--red)}
+.grid2 em{position:absolute;font-style:normal;font-size:13px;color:var(--soft)}
+.pyr{display:grid;gap:12px}.pyr>p{background:var(--ink);color:#fff;font-weight:600;font-size:18px;padding:15px 18px;border-radius:var(--r)}
+.pyr>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pyr>div p{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r);padding:13px}
+.pyr b{display:block;margin-bottom:4px}
+.rec{display:grid;gap:13px}.rec p b{color:var(--pen)}
+
+/* frameworks */
+#probs{margin:26px 0 22px}
+#fws{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.fw{background:#fff;color:var(--ink);border-radius:var(--r);padding:18px 20px;transition:opacity .3s,background .3s}
+.fw p{margin-top:6px}
+.fw ul{list-style:none;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px}
+.fw li{background:var(--grey);border-radius:4px;padding:3px 9px;font-size:14px;font-weight:500}
+.fw.off{background:#3a57ca;color:#e6ebff}.fw.off ul,.fw.off .tip,.fw.off p{display:none}
+.fw h3 button{all:unset;cursor:pointer;border-radius:3px}.fw h3 button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}.fw.off h3 button:focus-visible{outline-color:var(--pad)}
+#fws>p{grid-column:1/-1;margin-top:14px;color:#dde4ff}
+.fw.off{padding:13px 20px;align-self:start}
+.fw .tip{font-size:15px}.fw .tip b{color:var(--red)}
+
+/* simulators */
+.labs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:34px}
+.lab{border:2px solid var(--ink);border-radius:var(--r);padding:22px;display:grid;align-content:start;gap:15px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--pen);cursor:pointer}
+.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.big{font-size:clamp(30px,3.6vw,46px);line-height:1.05;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big.neg{color:var(--red)}
+.sens{display:grid;gap:7px;font-size:15px}.sens div{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center}
+.sens .track{margin:0;height:16px}.sens .track i{background:var(--red);transition:transform .35s var(--ease)}
+.sens strong{text-align:right;font-variant-numeric:tabular-nums}
+#be{width:100%;height:210px;display:block}
+#line{width:100%;height:250px;display:block;background:var(--grey);border-radius:var(--r)}
+.drill{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+.drill form{background:var(--ink);color:#fff;border-radius:var(--r);padding:24px;display:grid;gap:15px;align-content:start}
+.drill form .q{font-size:clamp(20px,2.2vw,26px);font-weight:600;line-height:1.3;min-height:3.9em}
+.drill form input{flex:1 1 150px;min-height:48px;border:0;border-radius:var(--r);padding:0 14px;font-size:20px;background:#fff;color:var(--ink)}
+.drill .btn{border-color:#fff}
+#drMsg{min-height:3.1em}
+.fracs{border-top:1px solid #454a60;padding-top:16px}.fracs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:10px}.fracs span{font-size:15px;color:#c3c7d6}.fracs b{display:block;font-size:18px;color:#fff}
+.score{display:flex;gap:26px;font-size:15px}.score b{font-size:24px;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.forms{font-size:15px;width:100%;border-collapse:collapse}.forms td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}.forms td:first-child{font-weight:600;padding-right:14px;width:42%}
+
+/* guesstimates */
+.guess{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px 52px;margin-top:30px;align-items:start}
+#gQ{font-size:clamp(25px,3vw,36px);line-height:1.15;font-weight:700;min-height:3.45em}
+.yours{display:flex;gap:10px;margin:20px 0 10px;flex-wrap:wrap}
+.yours input{flex:1 1 170px;min-height:48px;border:2px solid var(--ink);border-radius:var(--r);padding:0 14px;font-size:19px;background:#fff}
+.model{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:22px;display:grid;gap:13px}
+.locked{min-height:300px;align-content:center;text-align:center;justify-items:center}
+.model .sl{padding-bottom:4px}
+.model .op{color:var(--red);font-weight:700;display:inline-block;width:1.1em}
+
+/* cases */
+.deal{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:30px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:26px;display:grid;gap:18px;align-content:space-between;min-height:350px;position:relative}
+.card .q{font-size:clamp(23px,2.6vw,33px);line-height:1.2;font-weight:700}
+.open{display:grid;gap:8px}.open div{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.open span{background:var(--pad);border-radius:4px;padding:9px 12px;font-weight:600;font-size:15px;line-height:1.3}
+.clock{background:var(--ink);color:#fff;border-radius:var(--r);padding:24px;display:grid;gap:16px;align-content:start}
+.clock .big{font-size:52px}
+.clock ol{list-style:none;padding:0;display:grid;gap:11px}
+.clock li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;opacity:.68;transition:opacity .3s}.clock li.on{opacity:1;font-weight:700}
+.clock li .track{grid-column:1/3;background:#454a60;margin:0;height:8px}.clock li .track i{background:var(--pad);transform:scaleX(0)}
+.clock .btn{border-color:#fff}.clock .btn.go{background:var(--pad);color:var(--ink);border-color:var(--pad)}
+#kinds{margin:30px 0 14px}
+#find{min-height:44px;border:1.5px solid var(--ink);border-radius:var(--r);padding:0 14px;background:#fff;flex:1 1 200px;max-width:320px}
+#list{list-style:none;padding:0;border-top:2px solid var(--ink)}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) 148px 134px;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line)}
+#list input{width:22px;height:22px;accent-color:var(--pen);cursor:pointer;margin:11px}
+#list button{background:none;border:0;text-align:left;padding:12px 0;cursor:pointer;font-weight:500}#list button:hover{color:var(--pen);text-decoration:underline}
+#list li.done button{color:var(--soft)}
+#list span{font-size:14px;color:var(--soft)}
+
+/* industries */
+.inds{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px 48px;margin-top:30px}
+#indTabs{display:flex;flex-direction:column}
+#indTabs button{background:none;border:0;text-align:left;font-size:18px;font-weight:600;padding:7px 0;min-height:42px;cursor:pointer;color:var(--soft)}
+#indTabs button[aria-pressed=true]{color:var(--red)}#indTabs button:hover{color:var(--ink)}
+.eq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:clamp(18px,2vw,24px);font-weight:700;margin:10px 0 6px}
+.eq span{background:var(--pen);color:#fff;border-radius:var(--r);padding:13px 17px}.eq i{font-style:normal;color:var(--soft)}
+#ind dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:13px 18px;margin-top:24px;font-size:17px}#ind dt{font-weight:700}
+#ind .tip{margin-top:26px;background:var(--pad);border-radius:var(--r);padding:16px 20px;font-size:18px;font-weight:500}
+
+/* coach */
+.coach{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;margin-top:30px}
+.modes{display:grid;gap:10px;align-content:start}
+.modes button.m{background:none;border:2px solid #60657c;color:#fff;border-radius:var(--r);padding:13px 16px;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.modes button.m b{display:block}.modes button.m span{font-size:14px;color:#c3c7d6}
+.modes button.m[aria-pressed=true]{background:var(--pad);border-color:var(--pad);color:var(--ink)}.modes button.m[aria-pressed=true] span{color:#4a4a3c}
+.modes label{display:grid;gap:5px;font-size:14px;color:#c3c7d6}
+.modes input:not([type=checkbox]),.modes select{min-height:44px;border:0;border-radius:var(--r);padding:0 12px;background:#fff;color:var(--ink);width:100%;font-size:16px}
+.modes label.ck{grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}.modes .ck input{width:20px;height:20px;margin:0;accent-color:var(--pad)}
+.modes .btn{border-color:#fff;min-height:40px;padding:5px 13px}
+.modes a{color:#fff}
+.chat{background:#fff;color:var(--ink);border-radius:var(--r);display:grid;grid-template-rows:minmax(340px,1fr) auto;overflow:hidden}
+#log{padding:20px;display:flex;flex-direction:column;gap:13px;max-height:560px;overflow-y:auto}
+.msg{max-width:88%;padding:12px 16px;border-radius:var(--r);background:var(--grey);overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--pen);color:#fff}
+.msg.note{background:none;padding:0;color:var(--soft);max-width:60ch}.msg.err{background:#fde6e7}
+.msg h1,.msg h2,.msg h3{font-size:17px;margin:10px 0 4px;letter-spacing:0;max-width:none}.msg p+p{margin-top:9px}.msg ul,.msg ol{padding-left:20px;margin:6px 0}.msg pre{overflow-x:auto;font-size:14px}
+.msg .row{margin-top:10px}.msg .chip{color:var(--ink);text-align:left;flex:0 1 auto}.msg details{margin-top:10px;font-size:14px}
+.msg table{border-collapse:collapse;font-size:15px;display:block;overflow-x:auto;margin:8px 0}.msg td,.msg th{border-bottom:1px solid var(--line);padding:5px 12px 5px 0;text-align:left}
+.dots{display:inline-flex;gap:5px;margin-right:8px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--pen);animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{transform:none}40%{transform:translateY(-6px)}}
+.say{border-top:2px solid var(--ink);padding:14px;display:flex;gap:10px;align-items:flex-end}
+.say textarea{flex:1;min-height:54px;max-height:200px;border:1.5px solid var(--line);border-radius:var(--r);padding:12px;resize:vertical}
+dialog{border:0;padding:0;border-radius:var(--r);width:min(960px,94vw);height:90vh;overflow:hidden}dialog::backdrop{background:rgba(25,27,40,.7)}
+dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:2px solid var(--ink)}dialog iframe{width:100%;height:100%;border:0;background:#fff}
+
+.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px;margin-top:28px}.src ul{padding-left:18px;margin-top:8px}.src li{margin-bottom:6px}
+.end{background:var(--grey);padding:26px max(5vw,18px)}
+
+@media(max-width:1020px){.labs,.drill,.guess,.deal{grid-template-columns:minmax(0,1fr)}.coach{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.modes label,.modes .row,.modes>.small{grid-column:1/-1}.src{grid-template-columns:minmax(0,1fr)}#gQ,.drill form .q{min-height:0}}
+@media(max-width:760px){
+.nav .in{display:block;padding:9px 0 0 18px}.links{margin-left:-11px}.links a{padding:9px 11px}html{scroll-padding-top:75px}
+.top{grid-template-columns:minmax(0,1fr)}
+#treeTabs,#probs,#kinds{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,18px));padding:3px max(5vw,18px)}.chip{flex:none}
+#kinds{flex-wrap:wrap}#find{max-width:none;flex-basis:100%}
+.tree{grid-template-columns:minmax(0,1fr);row-gap:14px;min-height:0}.groups{grid-column:1;padding-left:24px}.grp{grid-template-columns:minmax(0,1fr);row-gap:8px}.lvs{padding-left:24px}
+.newsgrid{grid-template-columns:minmax(0,1fr)}#news{position:static;padding:16px;scroll-margin-top:84px}
+.work{grid-template-columns:minmax(0,1fr);gap:16px}.steps li,#indTabs button{flex:none}.steps{display:flex;overflow-x:auto;margin-inline:-18px;padding-inline:18px}.steps button{border-left:0;border-bottom:5px solid var(--line);padding:9px 12px;font-size:16px;white-space:nowrap}.steps button[aria-current]{padding-left:12px}
+#stage{padding:16px}.sheet header,.sheet footer{padding-inline:16px}
+.scq{grid-template-columns:minmax(0,1fr);gap:2px}.scq dd{margin-bottom:10px}
+.mini>div,.pyr>div,.sls{grid-template-columns:minmax(0,1fr)}
+#fws{grid-template-columns:minmax(0,1fr)}.lab,.model,.card{padding:16px}
+.sens div{grid-template-columns:104px minmax(0,1fr) 56px}
+#list li{grid-template-columns:40px minmax(0,1fr)}#list span{grid-column:2;margin-top:-10px;padding-bottom:10px}#list span:last-child{display:none}
+.inds{grid-template-columns:minmax(0,1fr)}#indTabs{flex-direction:row;overflow-x:auto;gap:18px;margin-inline:-18px;padding-inline:18px}#indTabs button{white-space:nowrap}
+#ind dl{grid-template-columns:minmax(0,1fr);gap:2px}#ind dd{margin-bottom:10px}
+.modes{grid-template-columns:minmax(0,1fr)}.msg{max-width:100%}
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0; background: var(--paper); color: var(--body);
-  font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--accent-ink); }
-.wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--space-4); }
-h1, h2, h3 { font-family: var(--font-serif); color: var(--ink); font-weight: 500; }
-code, pre { font-family: var(--font-mono); }
-
-/* ---------- Nav ---------- */
-nav.topnav {
-  position: sticky; top: 0; z-index: 50; background: rgba(250,249,246,0.92);
-  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
-}
-nav.topnav .inner {
-  max-width: var(--max-w); margin: 0 auto; padding: var(--space-3) var(--space-4);
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);
-}
-nav.topnav .brand { font-family: var(--font-serif); font-weight: 600; font-size: 17px; color: var(--ink); text-decoration: none; }
-nav.topnav .links { display: flex; gap: var(--space-4); font-size: 13px; flex-wrap: wrap; }
-nav.topnav .links a { color: var(--muted); text-decoration: none; letter-spacing: 0.02em; }
-nav.topnav .links a:hover { color: var(--ink); }
-nav.topnav .links a.cta { color: var(--accent-ink); font-weight: 600; }
-
-/* ---------- Hero ---------- */
-header.hero { padding: var(--space-7) 0 var(--space-6); border-bottom: 1px solid var(--line-strong); }
-header.hero .kicker {
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted); margin-bottom: var(--space-3);
-}
-header.hero h1 { font-size: 42px; line-height: 1.15; margin: 0 0 var(--space-3); max-width: 20ch; }
-header.hero p.lede { font-size: 18px; color: var(--muted); max-width: 60ch; margin: 0 0 var(--space-4); }
-.hero-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
-.btn {
-  display: inline-block; font-family: var(--font-sans); font-size: 14px; font-weight: 600;
-  padding: 10px 18px; border: 1px solid var(--ink); color: var(--ink); background: var(--panel);
-  text-decoration: none; cursor: pointer; border-radius: 2px;
-}
-.btn.primary { background: var(--ink); color: #fff; }
-.btn.accent { border-color: var(--accent); color: var(--accent-ink); }
-.btn:hover { opacity: 0.85; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn.small { padding: 6px 12px; font-size: 12px; }
-
-/* ---------- Sections ---------- */
-section.sect { padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
-section.sect:last-of-type { border-bottom: none; }
-.sect-head { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4); }
-.sect-head .num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
-.sect-head h2 { font-size: 24px; margin: 0; }
-.sect-sub { color: var(--muted); font-size: 15px; max-width: 70ch; margin: 0 0 var(--space-5); }
-
-/* ---------- Method steps ---------- */
-.steps { display: grid; gap: var(--space-3); }
-.step {
-  display: grid; grid-template-columns: 64px 1fr; gap: var(--space-3);
-  border: 1px solid var(--line); background: var(--panel); padding: var(--space-4);
-}
-.step .step-n { font-family: var(--font-serif); font-size: 28px; color: var(--accent); }
-.step h3 { font-size: 16px; margin: 0 0 var(--space-2); }
-.step p { font-size: 14px; margin: 0; color: var(--body); }
-
-/* ---------- Framework cards ---------- */
-.fw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); }
-.fw-card { border: 1px solid var(--line); background: var(--panel); padding: var(--space-4); }
-.fw-card .fw-tag {
-  display: inline-block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--accent-ink); background: var(--tag-bg); padding: 2px 6px; margin-bottom: var(--space-2);
-}
-.fw-card h3 { font-size: 15px; margin: 0 0 var(--space-2); }
-.fw-card p { font-size: 13px; color: var(--muted); margin: 0; }
-
-table.lookup { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: var(--space-4); }
-table.lookup th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line-strong); padding: var(--space-2) var(--space-3) var(--space-2) 0; }
-table.lookup td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-
-/* ---------- Guesstimate practice ---------- */
-.practice-card { border: 1px solid var(--line); background: var(--panel); padding: var(--space-5); text-align: center; }
-.practice-q { font-family: var(--font-serif); font-size: 21px; color: var(--ink); margin: 0 0 var(--space-4); min-height: 3em; }
-.practice-hint {
-  display: none; text-align: left; border-left: 3px solid var(--accent); background: var(--tag-bg);
-  padding: var(--space-3) var(--space-4); margin: var(--space-4) 0 0; font-size: 14px; color: var(--body);
-}
-.practice-hint.show { display: block; }
-.practice-hint .label { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: var(--space-2); }
-
-/* ---------- Resources ---------- */
-.res-group { margin-bottom: var(--space-5); }
-.res-group h3 { font-size: 15px; margin: 0 0 var(--space-3); }
-.res-group ul { margin: 0; padding-left: 18px; font-size: 14px; }
-.res-group li { margin-bottom: var(--space-2); }
-
-/* ---------- Agent runner ---------- */
-.agent-panel { border: 1px solid var(--line); background: var(--panel); }
-.agent-tabs { display: flex; border-bottom: 1px solid var(--line); }
-.agent-tab {
-  flex: 1; padding: var(--space-3); text-align: center; font-size: 13px; font-weight: 600; color: var(--muted);
-  cursor: pointer; border-bottom: 2px solid transparent; background: none; border-left: none; border-right: none; border-top: none;
-  font-family: var(--font-sans);
-}
-.agent-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
-.agent-body { padding: var(--space-5); }
-.agent-mode-desc { font-size: 14px; color: var(--muted); margin: 0 0 var(--space-4); }
-
-.field-row { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
-.field-row label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.field-row input[type=password], .field-row input[type=text], .field-row select, .field-row textarea {
-  font-family: var(--font-sans); font-size: 14px; padding: 10px 12px; border: 1px solid var(--line-strong);
-  background: #fff; color: var(--body); border-radius: 2px;
-}
-.field-row textarea { min-height: 110px; resize: vertical; }
-.key-row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-.key-row input { flex: 1; min-width: 220px; }
-.key-note { font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
-
-.chat-log { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; max-height: 560px; overflow-y: auto; padding-right: 4px; }
-.msg { max-width: 92%; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
-.msg.user { align-self: flex-end; background: var(--tag-bg); border-color: var(--line-strong); }
-.msg.assistant { align-self: flex-start; background: var(--panel); }
-.msg.system-note { align-self: center; color: var(--muted); font-size: 12px; font-family: var(--font-mono); border: none; background: none; }
-.msg h1, .msg h2, .msg h3 { font-size: 15px; margin: var(--space-2) 0 var(--space-1); }
-.msg p { margin: 0 0 var(--space-2); }
-.msg ul, .msg ol { margin: 0 0 var(--space-2); padding-left: 20px; }
-.msg strong { color: var(--ink); }
-.msg .report-actions { margin-top: var(--space-3); display: flex; gap: var(--space-2); }
-
-.composer { display: flex; gap: var(--space-2); align-items: flex-end; }
-.composer textarea { flex: 1; }
-.loading-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: pulse 1s infinite ease-in-out; }
-@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-
-.report-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(22,35,61,0.55); z-index: 100;
-  align-items: center; justify-content: center; padding: var(--space-5);
-}
-.report-overlay.show { display: flex; }
-.report-overlay .frame-wrap { background: #fff; width: 100%; max-width: 920px; height: 88vh; display: flex; flex-direction: column; border: 1px solid var(--line-strong); }
-.report-overlay .frame-head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
-.report-overlay iframe { flex: 1; border: none; width: 100%; }
-
-footer.site-footer { padding: var(--space-6) 0 var(--space-7); text-align: center; color: var(--muted); font-size: 13px; }
-
-@media (max-width: 640px) {
-  header.hero h1 { font-size: 30px; }
-  .step { grid-template-columns: 1fr; }
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{.nav,.coach,.clock{display:none}}
 </style>
 </head>
 <body>
+<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
+<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
 
-<nav class="topnav">
-  <div class="inner">
-    <a class="brand" href="#top">MBB&nbsp;AI&nbsp;Consultant</a>
-    <div class="links">
-      <a href="#method">Method</a>
-      <a href="#frameworks">Frameworks</a>
-      <a href="#guesstimates">Guesstimates</a>
-      <a href="#resources">Resources</a>
-      <a class="cta" href="#agent">Run an Agent →</a>
-    </div>
+<main>
+<section class="band" id="tree"><div class="in">
+  <div class="top"><h1>Practise consulting cases, from first question to final answer</h1>
+  <p>Pick a problem and watch it break into parts. Then click a possible cause to confirm it, and again to rule it out. That's most of what a case interview tests.</p></div>
+  <div class="row" id="treeTabs"></div>
+  <div class="tree" id="treeBox"></div>
+  <div class="verdict"><p id="verdict" aria-live="polite"></p><div class="row"><button class="btn" id="treeClear">Clear</button><button class="btn go" id="treePlay">Show me one</button></div></div>
+</div></section>
+
+<section class="band greyb" id="news-section"><div class="in">
+  <h2>What business is dealing with now</h2>
+  <p class="lead">Real companies, read the way a consultant would. Briefing from <b id="newsDate"></b>, with a source for every item.</p>
+  <div class="row" id="newsDays"></div>
+  <div class="newsgrid"><div id="newsList"></div><article id="news" aria-live="polite"></article></div>
+</div></section>
+
+<section class="band" id="method"><div class="in">
+  <h2>One case, worked all the way through</h2>
+  <p class="lead">Tramline is a chain of 40 coffee shops. Its profit fell from $12M to $8M in a year. The company and its numbers are made up, but the seven steps are the ones consultants use.</p>
+  <div class="work"><ol class="steps" id="steps"></ol>
+  <article class="sheet"><header><h3 id="stH"></h3><p id="stP"></p></header><div id="stage"></div>
+  <footer><p id="stBad"></p><div class="row"><button class="btn" id="stPrev">Back</button><button class="btn go" id="stNext">Next step</button></div></footer></article></div>
+</div></section>
+
+<section class="band blue" id="frameworks"><div class="in">
+  <h2>Which framework fits your problem?</h2>
+  <p class="lead">Choose the problem and the ones that help move to the front. Take one or two, then rename the parts to suit the client. Interviewers notice a memorised list.</p>
+  <div class="row" id="probs"></div><div id="fws"></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="in">
+  <h2>See what moves the numbers</h2>
+  <p class="lead">Drag the sliders. Case maths gets easier once you've watched which lever matters.</p>
+  <div class="labs">
+    <div class="lab"><h3>Profit and break-even</h3><div><div class="big" id="pfBig"></div><p id="pfSay"></p></div>
+      <div class="sls" id="pfS"></div><svg id="be" role="img" aria-label="Revenue and total cost by units sold, crossing at break-even"></svg>
+      <div><p style="font-weight:600;margin-bottom:8px">If you improve one thing by 1%, profit changes by</p><div class="sens" id="pfSens"></div></div></div>
+    <div class="lab"><h3>The slowest step sets the pace</h3><div><div class="big" id="btBig"></div><p id="btSay" aria-live="polite"></p></div>
+      <canvas id="line" role="img" aria-label="Customers moving through four steps of a coffee shop, queuing at the slowest"></canvas>
+      <div class="sls" id="btS"></div><p class="small">One second here is one minute in the shop.</p></div>
   </div>
-</nav>
-
-<div id="top"></div>
-<header class="hero">
-  <div class="wrap">
-    <div class="kicker">Structured Problem Solving · Open Source · Runs Entirely In Your Browser</div>
-    <h1>Think like a McKinsey consultant. Verify it like one, too.</h1>
-    <p class="lede">
-      The full MBB structured problem-solving method — issue trees, framework selection, the
-      Pyramid Principle, and the six-step guesstimate approach — written out as a knowledge base
-      you can read, plus three live AI agents that use it: a strategy-memo generator, a guesstimate
-      coach, and a case-interview practice partner. No server, no sign-up — bring your own Claude
-      API key and it runs client-side, from this one file.
-    </p>
-    <div class="hero-actions">
-      <a class="btn primary" href="#agent">Run an agent now</a>
-      <a class="btn" href="#method">Read the method</a>
-      <a class="btn accent" href="https://github.com/" target="_blank" rel="noopener">View on GitHub</a>
-    </div>
+  <div class="drill">
+    <form id="drill"><h3>Mental maths</h3><p class="q" id="drQ"></p><div class="row"><input id="drA" inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button class="btn go">Check</button><button class="btn" type="button" id="drN" style="color:var(--ink)">Skip</button></div>
+    <p id="drMsg" aria-live="polite"></p><div class="score"><div><b id="drR">0</b>right</div><div><b id="drS">0</b>in a row</div><div><b id="drT">0s</b>on this one</div></div><div class="fracs"><b>Fractions to memorise</b><div id="fracs"></div></div></form>
+    <div><h3 style="margin-bottom:8px">Formulas worth knowing cold</h3><table class="forms" id="forms"></table></div>
   </div>
-</header>
+</div></section>
 
-<section class="sect" id="method">
-  <div class="wrap">
-    <div class="sect-head"><span class="num">01</span><h2>The structured problem-solving method</h2></div>
-    <p class="sect-sub">
-      The classic MBB ("McKinsey/Bain/BCG") method — sometimes called "Bulletproof Problem
-      Solving" — adapted for one-session use. Most of the value is killing two failure modes:
-      solving the wrong problem precisely, and reaching an answer before testing it against
-      evidence. Every step below exists to kill one of those two.
-    </p>
-    <div class="steps">
-      <div class="step"><div class="step-n">01</div><div><h3>Define the problem</h3><p>Pin down a single, specific, answerable decision question — who decides, what they're choosing between, what's explicitly out of scope, and what success looks like. State it as Situation → Complication → Question (SCQA), with a placeholder "Day‑1 answer" to be tested, not trusted.</p></div></div>
-      <div class="step"><div class="step-n">02</div><div><h3>Disaggregate (the issue tree)</h3><p>Break the question into 3–5 branches that are Mutually Exclusive and Collectively Exhaustive (MECE). Use a hypothesis tree (start from a likely answer, test the claims under it) when you already have a hunch, or an issue tree (bottom-up, no presupposed answer) when you genuinely don't.</p></div></div>
-      <div class="step"><div class="step-n">03</div><div><h3>Form hypotheses</h3><p>Write a falsifiable best guess for each branch — specific enough that evidence could prove it wrong. Roll them up into one governing hypothesis: your Day‑1 answer, with an honest confidence level.</p></div></div>
-      <div class="step"><div class="step-n">04</div><div><h3>Prioritize the workplan</h3><p>Not every branch deserves equal effort. Score each by materiality (would a negative result actually flip the recommendation?) and uncertainty, and name the specific analysis that would confirm or kill each hypothesis.</p></div></div>
-      <div class="step"><div class="step-n">05</div><div><h3>Do the analysis</h3><p>Work each branch with whatever evidence is actually available — real facts, known industry benchmarks, and transparent, labeled estimation where data doesn't exist. Every fact needs a stated "so what," not just a number.</p></div></div>
-      <div class="step"><div class="step-n">06</div><div><h3>Synthesize</h3><p>Pull branch conclusions back up with the Pyramid Principle: answer first, then 2–4 grouped arguments, each with its strongest evidence. A rejected branch becomes a named risk or condition, not something hidden.</p></div></div>
-      <div class="step"><div class="step-n">07</div><div><h3>Communicate &amp; drive action</h3><p>Close with the recommendation as a decision (not a theme), named risks each paired with a real mitigation, and a concrete next-90-days plan — the analysis is wasted if nobody acts on it Monday morning.</p></div></div>
-    </div>
+<section class="band yellow" id="guesstimates"><div class="in">
+  <h2>Guesstimates</h2>
+  <p class="lead">Settle the unit, place and period. Pick a structure you can picture. Round hard, multiply through, then check the answer a second way.</p>
+  <div class="guess"><div><p id="gQ"></p>
+    <form class="yours" id="gF"><input id="gA" autocomplete="off" aria-label="Your estimate" placeholder="Your estimate, like 40m"><button class="btn go">Compare</button></form>
+    <p id="gMsg" aria-live="polite" style="min-height:3.1em;margin-bottom:14px"></p>
+    <div class="row"><button class="btn" id="gN">New question</button><button class="btn" id="gAI">Work on it with the coach</button></div></div>
+    <div class="model" id="gM"></div></div>
+</div></section>
+
+<section class="band greyb" id="cases"><div class="in">
+  <h2><span id="caseN"></span> cases to practise</h2>
+  <p class="lead">Each one is a single line, the way first rounds often start. Say your structure aloud before you look at ours.</p>
+  <div class="deal"><article class="card" id="card"></article>
+    <aside class="clock"><h3>Case clock</h3><div class="big" id="ckT">25:00</div><p id="ckS">A typical case runs about 25 minutes.</p><ol id="ckL"></ol><div class="row"><button class="btn go" id="ckGo">Start</button><button class="btn" id="ckR" style="color:var(--ink)">Reset</button></div></aside></div>
+  <div class="row" id="kinds"></div><p class="small" id="count" style="margin-bottom:8px"></p><ul id="list"></ul>
+</div></section>
+
+<section class="band" id="industries"><div class="in">
+  <h2>How each industry makes money</h2>
+  <p class="lead">Know the revenue equation and your structure already sounds like the client's business.</p>
+  <div class="inds"><div id="indTabs"></div><div id="ind"></div></div>
+</div></section>
+
+<section class="band dark" id="coach"><div class="in">
+  <h2>Practise with an AI coach</h2>
+  <p class="lead">It runs on Claude with your own API key. The key and your messages go from this browser straight to Anthropic, and there's no server in between. Anthropic charges your account for what you use.</p>
+  <div class="coach"><div class="modes" id="modes">
+    <label for="apiKey">Claude API key<input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…"></label>
+    <div class="row"><button class="btn" id="kSave" style="color:var(--ink)">Remember key</button><button class="btn" id="kForget" style="color:var(--ink)">Forget</button></div>
+    <p class="small" style="color:#c3c7d6" id="kMsg" aria-live="polite">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+    <label for="model">Model<select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (balanced)</option><option value="claude-opus-5-5">Claude Opus 5.5 (strongest, costs more)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option></select></label>
+    <label class="ck"><input type="checkbox" id="web" checked><span>Let it search the web for current facts. Searches cost extra.</span></label></div>
+    <div class="chat"><div id="log" aria-live="polite"></div><form class="say" id="say"><textarea id="msg" aria-label="Message" rows="2"></textarea><button class="btn go" id="send">Send</button></form></div></div>
+</div></section>
+
+<section class="band" id="sources"><div class="in">
+  <h2>Where this comes from</h2>
+  <div class="src">
+    <div><h3>Case prompts</h3><p style="margin-top:8px">Reworded and shortened. The openings and first questions are ours, not the original solutions.</p><ul id="credits"></ul></div>
+    <div><h3>Method and maths</h3><ul><li>The Pyramid Principle, Barbara Minto</li><li>Bulletproof Problem Solving, Charles Conn and Robert McLean</li><li>Case in Point, Marc Cosentino</li><li>Case Interview Secrets, Victor Cheng</li><li>Interview, industry and maths guides in the Chicago Booth, Michigan Ross, Duke Fuqua, NYU Stern, Wharton and Cornell Johnson casebooks, put in our own words</li></ul></div>
+    <div><h3>Left out on purpose</h3><p style="margin-top:8px">These clubs ask that their casebooks not be shared outside the club, so no case or text from them is used here: Harvard, Kellogg, MIT Sloan, Dartmouth Tuck and UVA Darden. Darden also rules out use in AI tools.</p></div>
   </div>
-</section>
-
-<section class="sect" id="frameworks">
-  <div class="wrap">
-    <div class="sect-head"><span class="num">02</span><h2>Framework library</h2></div>
-    <p class="sect-sub">
-      Frameworks aren't the analysis — they're checklists borrowed from problems someone already
-      proved exhaustive, used to populate or sanity-check an issue tree. Pick one or two that fit;
-      don't stack frameworks for their own sake.
-    </p>
-    <div class="fw-grid">
-      <div class="fw-card"><span class="fw-tag">Market attractiveness</span><h3>Five Forces + PESTEL</h3><p>Competitive intensity and profit-pool sustainability; macro tailwinds/headwinds. Use for market entry and industry-attractiveness questions.</p></div>
-      <div class="fw-card"><span class="fw-tag">Right to win</span><h3>3Cs + Capability/Attractiveness</h3><p>Company, Customers, Competitors — plus plotting options on capability vs. market attractiveness to force prioritization.</p></div>
-      <div class="fw-card"><span class="fw-tag">Resource allocation</span><h3>Growth-Share Matrix + Profit Pool</h3><p>Portfolio allocation across business units; mapping where profit (not just revenue) actually concentrates in the value chain.</p></div>
-      <div class="fw-card"><span class="fw-tag">Organization</span><h3>McKinsey 7S</h3><p>Strategy, Structure, Systems, Shared values, Skills, Staff, Style — for execution and post-merger/reorg questions. Usually only 2–3 elements are the real bottleneck.</p></div>
-      <div class="fw-card"><span class="fw-tag">Cost &amp; value</span><h3>Value Chain + Cost/Profit Driver Tree</h3><p>Locate where cost or value is really created; decompose Profit = Revenue − Cost for pricing and cost-reduction questions.</p></div>
-      <div class="fw-card"><span class="fw-tag">Customer</span><h3>Needs-Based Segmentation + JTBD</h3><p>Group by the job the customer is hiring the product to do, not demographics alone — useful when growth has stalled.</p></div>
-      <div class="fw-card"><span class="fw-tag">M&amp;A</span><h3>Strategic / Financial / Execution Deal Screen</h3><p>A deal can fail any one of the three screens and should fail with it — don't let a strong score on one offset a red flag on another.</p></div>
-      <div class="fw-card"><span class="fw-tag">Quick lenses</span><h3>80/20 + Rule of Three + So-What Test</h3><p>Which 20% drives 80% of the effect; never present more than 3 top-level options or arguments; every fact must survive "so what does this mean for the decision."</p></div>
-    </div>
-    <table class="lookup">
-      <thead><tr><th>Problem type</th><th>Primary framework(s)</th></tr></thead>
-      <tbody>
-        <tr><td>Market entry / expansion</td><td>Five Forces, 3Cs, Cost/Profit Driver Tree</td></tr>
-        <tr><td>Growth strategy</td><td>Growth-Share Matrix, Profit Pool, JTBD</td></tr>
-        <tr><td>Cost reduction / turnaround</td><td>Cost Driver Tree, Value Chain, 80/20</td></tr>
-        <tr><td>Pricing</td><td>Profit Pool, Cost/Profit Driver Tree, needs-based segmentation</td></tr>
-        <tr><td>M&amp;A / partnerships</td><td>Deal Screen, 3Cs</td></tr>
-        <tr><td>Org design / post-merger</td><td>7S</td></tr>
-        <tr><td>New product / innovation</td><td>JTBD, 3Cs, Capability/Attractiveness</td></tr>
-        <tr><td>Competitive response</td><td>Five Forces, 3Cs</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="sect" id="guesstimates">
-  <div class="wrap">
-    <div class="sect-head"><span class="num">03</span><h2>Guesstimates &amp; market sizing</h2></div>
-    <p class="sect-sub">
-      A guesstimate is the same discipline applied to a single number: <strong>clarify</strong> the
-      exact unit/geography/timeframe → <strong>choose a structure</strong> (top-down, bottom-up,
-      supply-side, or comparative/analogy) → <strong>make labeled assumptions</strong>, rounded
-      aggressively → <strong>calculate</strong> step by step, narrating as you go →
-      <strong>sanity-check</strong> against a benchmark, a second structure, or a per-unit
-      implication → <strong>interpret</strong> the so-what. This converges across every major
-      case-prep source (see Resources below) — it's the standard, not one school's proprietary
-      system.
-    </p>
-    <div class="practice-card">
-      <div class="practice-q" id="practiceQ">Click "New question" to start practicing.</div>
-      <div class="hero-actions" style="justify-content:center">
-        <button class="btn primary" onclick="newGuesstimate()">New question</button>
-        <button class="btn" onclick="toggleHint()">Reveal suggested structure</button>
-        <a class="btn accent" href="#agent" onclick="switchTab('guesstimate')">Practice with AI feedback →</a>
-      </div>
-      <div class="practice-hint" id="practiceHint"><span class="label">Suggested structure</span><span id="practiceHintText"></span></div>
-    </div>
-  </div>
-</section>
-
-<section class="sect" id="resources">
-  <div class="wrap">
-    <div class="sect-head"><span class="num">04</span><h2>Resources to go deeper</h2></div>
-    <p class="sect-sub">
-      This tool's method is synthesized from, not copied from, the sources below — a reading/
-      watching list for going further, not source text reproduced here.
-    </p>
-    <div class="res-group">
-      <h3>Books</h3>
-      <ul>
-        <li><strong>The Pyramid Principle</strong> — Barbara Minto. The original answer-first, MECE communication structure.</li>
-        <li><strong>Bulletproof Problem Solving</strong> — Charles Conn &amp; Robert McLean. The fullest modern treatment of the 7-step method.</li>
-        <li><strong>Case in Point</strong> — Marc Cosentino. The standard case-interview primer.</li>
-        <li><strong>The McKinsey Way / The McKinsey Mind</strong> — Ethan Rasiel (with Paul Friga). Accessible, anecdote-driven.</li>
-        <li><strong>Case Interview Secrets</strong> — Victor Cheng. Strong on framework selection and avoiding rote recitation.</li>
-      </ul>
-    </div>
-    <div class="res-group">
-      <h3>YouTube</h3>
-      <ul>
-        <li><strong>Management Consulted</strong> — large library of full worked case interviews, including a dedicated market-sizing series.</li>
-        <li><strong>Victor Cheng (Case Interview)</strong> — widely cited for live case-solving technique and candidate feedback.</li>
-        <li><strong>IGotAnOffer: Consulting</strong> — structured written + video guides, including a detailed market-sizing framework.</li>
-        <li><strong>Firmsconsulting / StrategyTraining</strong> — longer-form, partner-level framing of harder cases.</li>
-      </ul>
-    </div>
-    <div class="res-group">
-      <h3>Instagram / short-form</h3>
-      <ul>
-        <li>Ex-MBB-affiliated case-coaching accounts (e.g. those posting under <code>#caseinterview #mckinsey #bcg</code>, such as CaseBasix-style content) converge on the exact same fundamentals above — good for spaced-repetition reinforcement, not a different method.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="sect" id="agent">
-  <div class="wrap">
-    <div class="sect-head"><span class="num">05</span><h2>Run an agent</h2></div>
-    <p class="sect-sub">
-      Three modes, one engine. Your API key is stored only in this browser's local storage and
-      sent directly from your browser to Anthropic's API — never to any server of ours, because
-      there isn't one. Open this file's source to verify that yourself.
-    </p>
-
-    <div class="agent-panel">
-      <div class="agent-tabs">
-        <button class="agent-tab active" data-tab="memo" onclick="switchTab('memo')">Strategy Memo</button>
-        <button class="agent-tab" data-tab="guesstimate" onclick="switchTab('guesstimate')">Guesstimate Coach</button>
-        <button class="agent-tab" data-tab="case" onclick="switchTab('case')">Case Interview Coach</button>
-      </div>
-      <div class="agent-body">
-        <div class="field-row">
-          <label for="apiKey">Claude API key</label>
-          <div class="key-row">
-            <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
-            <button class="btn small" onclick="saveKey()">Save</button>
-            <button class="btn small" onclick="forgetKey()">Forget</button>
-          </div>
-          <div class="key-note">Stored in <code>localStorage</code> on this device only. Get one at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</div>
-        </div>
-        <div class="field-row">
-          <label for="modelSelect">Model</label>
-          <select id="modelSelect">
-            <option value="claude-sonnet-5-5" selected>Claude Sonnet 5.5 (recommended)</option>
-            <option value="claude-opus-5-5">Claude Opus 5.5 (highest quality, slower/costlier)</option>
-            <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest/cheapest)</option>
-          </select>
-        </div>
-
-        <p class="agent-mode-desc" id="modeDesc"></p>
-        <div class="chat-log" id="chatLog"></div>
-
-        <div class="composer">
-          <textarea id="composerInput" placeholder="Describe your business problem…"></textarea>
-          <button class="btn primary" id="sendBtn" onclick="sendMessage()">Run</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="site-footer">
-  <div class="wrap">
-    Structured problem-solving method, framework library, Pyramid Principle synthesis rules, and
-    guesstimate technique — original write-up, synthesized from widely-taught MBB practice.
-    Nothing here calls any server but Anthropic's, with your own key. MIT licensed.
-  </div>
-</footer>
-
-<div class="report-overlay" id="reportOverlay">
-  <div class="frame-wrap">
-    <div class="frame-head">
-      <strong>Strategy memo preview</strong>
-      <div>
-        <button class="btn small" onclick="downloadReport()">Download .html</button>
-        <button class="btn small" onclick="closeReport()">Close</button>
-      </div>
-    </div>
-    <iframe id="reportFrame" sandbox="allow-same-origin"></iframe>
-  </div>
-</div>
-
+</div></section>
+</main>
+<footer class="end"><div class="in small">MIT licence. Not affiliated with McKinsey, BCG, Bain or any school named here.</div></footer>
+<dialog id="report" aria-label="Strategy memo"><header><b>Strategy memo</b><div class="row"><button class="btn" id="rpSave">Download</button><button class="btn go" id="rpClose">Close</button></div></header><iframe id="frame" sandbox="" title="Strategy memo"></iframe></dialog>
 <script>
-/* =====================================================================
-   Embedded knowledge base — compiled from references/methodology.md,
-   frameworks.md, pyramid-principle.md and guesstimates.md. This is the
-   whole point of a single HTML file: the knowledge travels with it.
-   ===================================================================== */
+"use strict";
+const BRIEFING = {"days":[{"date":"2026-12-22","items":[{"k":"fall","t":"General Mills' operating profit fell 21% while earnings per share doubled","w":"Sales slipped 4% to $4.7 billion in the quarter to 29 November and input costs rose. Net profit still doubled, mainly because of a lower tax rate and lower interest expense. The company kept its full-year forecast but expects profit near the lower end.","so":"Always ask which profit. Operating profit shows how the business is doing. Earnings per share can move on tax and interest alone.","q":"A food company's input costs are up and its volumes are down. How should it rebuild margin without losing more customers?","f":["Profit tree","Value chain"],"s":{"n":"General Mills results","u":"https://www.sec.gov/Archives/edgar/data/40704/000162828026079908/a20261217ex99.htm","d":"2026-12-17"}},{"k":"rise","t":"Serco raises its profit forecast and walks away from asylum hotels","w":"The UK outsourcer now expects at least £305 million of underlying operating profit for 2026, up from about £300 million. Defence revenue is on track to grow about 15%. Leaving its UK asylum hotel contracts will take about 4 points off 2027 growth.","so":"Giving up work can slow growth and lift margin at the same time. Serco expects organic growth of just 1% to 2% in 2027, with its best margin in more than a decade.","q":"A services group can renew a large government contract that earns very little. Should it?","f":["Growth-share matrix and profit pool","Profit tree"],"s":{"n":"Investing.com on Yahoo Finance","u":"https://finance.yahoo.com/markets/stocks/articles/serco-raises-2026-profit-forecast-080340601.html","d":"2026-12-10"}},{"k":"deal","t":"AstraZeneca agrees to buy rare-obesity specialist Rhythm for $10.1 billion","w":"The $128 a share offer is 48% above Rhythm's price before reports of a deal. Shareholders get about $1.1 billion more if a regulatory milestone is met. Closing is expected in the first half of 2027.","so":"Paying part of the price only if a milestone is reached moves risk to the seller. It helps when the two sides disagree about what the pipeline is worth.","q":"A drug company wants to buy a smaller one at a 48% premium. What would have to be true for that to pay off?","f":["Deal screen"],"s":{"n":"AstraZeneca press release","u":"https://www.astrazeneca.com/media-centre/press-releases/2026/astrazeneca-to-acquire-rhythm-pharmaceuticals.html","d":"2026-12-15"}},{"k":"launch","t":"Blue Origin takes outside money for the first time in 26 years","w":"Jeff Bezos's rocket company raised more than $10 billion at a value above $140 billion. Bezos and the investment firm Coatue led the round. Amazon, Nvidia and OpenAI also put money in.","so":"When an investor could also be a customer or a supplier, ask what it gets besides a financial return.","q":"A rocket company has $10 billion to spend. Should it fly more often, build bigger rockets or launch its own satellite network?","f":["Ansoff matrix","Growth-share matrix and profit pool"],"s":{"n":"The Seattle Times","u":"https://www.seattletimes.com/business/bezos-blue-origin-raises-more-than-10b-in-first-external-funding-round/","d":"2026-12-07"}},{"k":"launch","t":"India has its busiest December for new listings in 30 years","w":"27 companies launched share offers in December and raised ₹29,661 crore. That's nearly three times as many offers as last December. Carlsberg and Svatantra Microfin were among the bigger names.","so":"In any listing, find out whether the money goes into the company or out to its existing owners. The two tell very different stories.","q":"A family-owned consumer company could list now or wait two years. What would you advise?","f":["Deal screen","3Cs"],"s":{"n":"NewsBytes","u":"https://www.newsbytesapp.com/news/business/indias-december-2026-ipo-boom-raises-rs29661cr-across-27-listings/tldr","d":"2026-12-22"}},{"k":"economy","t":"The European Central Bank lifts its main deposit rate to 2.75%","w":"The quarter-point rise takes effect on 23 December. The bank points to an energy shock that has lasted longer than expected, and now sees inflation averaging 3.1% in 2027.","so":"Higher rates raise the bar for every investment. A project that only just paid back last year may not pay back now, so run the sum again.","q":"A European retailer planned 40 new shops with borrowed money. Interest rates have gone up since. What should it change?","f":["Break-even","Profit tree"],"s":{"n":"ECB decision","u":"https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html","d":"2026-12-17"}},{"k":"idea","t":"Cost cutting is the smaller part of AI's value, says McKinsey's research arm","w":"The McKinsey Global Institute puts up to $12 trillion at stake by 2035. Efficiency inside companies is less than 40% of that. The rest comes from better offers to customers and shifts between companies.","so":"When a client asks where AI saves money, also ask what it lets their customers do, and who could take those customers away.","q":"A mid-size law firm can automate half its document work. Should it cut prices, cut staff or sell something new?","f":["Value chain","Jobs to be done"],"s":{"n":"McKinsey Global Institute","u":"https://www.mckinsey.com/mgi/our-research/business-value-and-disruption-from-ai","d":"2026-12-10"}}]}]};
+/* ===================== Knowledge used by the page and by the coach ===================== */
 
+// Issue trees: [branch, [[leaf, what to ask for], ...]]
+// demo: h = holds, x = ruled out, in leaf order. ans: where that example lands.
+const TREES = {
+  profit: { tab: "Profit is falling", root: "Why did profit fall?", demo: "xxxxhxx", ans: "delivery app commission took the margin. Volume and price were never the problem.",
+    b: [["Revenue", [["Price per unit", "Price and discount history by product"], ["Units sold", "Volume by channel, this year against last"], ["Product mix", "Share of sales by margin band"]]],
+        ["Variable cost", [["Materials and labour", "Unit cost, and what suppliers now charge"], ["Channel and delivery cost", "Commission and fulfilment cost per order"]]],
+        ["Fixed cost", [["Rent and overhead", "Fixed cost lines over three years"], ["Unused capacity", "Utilisation by site"]]]] },
+  entry: { tab: "Enter a market", root: "Should we enter?", demo: "hhhxhx", ans: "enter with a partner. The market pays, but we can't build distribution alone in time.",
+    b: [["Is the market worth it?", [["Size and growth", "Market value now, and growth over five years"], ["Profit left after rivals", "Margins of the players already there"]]],
+        ["Can we win?", [["Something customers will switch for", "Customer interviews or a price test"], ["Distribution we can build alone", "Time and cost to reach the main channels"]]],
+        ["Does it pay back?", [["Break-even inside the target period", "Investment, margin per unit, likely share"], ["A risk that would sink it", "Regulation, currency, rival response"]]]] },
+  growth: { tab: "Grow revenue", root: "Where will growth come from?", demo: "xhxhxx", ans: "sell more often to the customers we have, and add the product they already ask for.",
+    b: [["Same product, same customers", [["Raise price", "Price tests and rival prices"], ["Sell more often", "Purchase frequency by customer group"]]],
+        ["Something new", [["New customer groups or places", "Size of each group, cost to reach it"], ["New products", "What current customers buy elsewhere"]]],
+        ["Buy it", [["Acquire a rival", "Targets, asking prices, overlap"], ["Partner or license", "What each side would bring"]]]] },
+  price: { tab: "Set a price", root: "What should we charge?", demo: "hxhxhx", ans: "price on the value delivered, with cost as the floor and the best alternative as the reality check.",
+    b: [["Floor: what it costs", [["Cost to make and serve one more", "Variable cost per unit"], ["Fixed cost to recover", "Investment and expected volume"]]],
+        ["Ceiling: what it's worth", [["Money it saves the buyer", "Buyer's cost with and without it"], ["Status or feel", "Willingness-to-pay research"]]],
+        ["Between: what else they could buy", [["Price of the next best option", "Substitutes and what they lack"], ["How rivals will react", "Past responses to price moves"]]]] },
+  deal: { tab: "Buy a company", root: "Should we buy it?", demo: "hhxhxh", ans: "walk away at this price. Good company, but the savings don't cover the premium.",
+    b: [["Is it a good business?", [["Market growing", "Market size, growth, share trend"], ["Healthy on its own", "Revenue, margin, cash flow for five years"]]],
+        ["Is it worth more to us?", [["Savings bigger than the premium", "Overlapping cost lines, one by one"], ["Extra sales we can name", "Which customers, which products"]]],
+        ["Can we make it work?", [["We've done this before", "Results of past deals"], ["Key people will stay", "Contracts, culture, who customers call"]]]] },
+  ops: { tab: "Fix operations", root: "Why is it so slow?", demo: "xxhhxx", ans: "one step sets the pace, and it loses a third of its time to changeovers. Fix that step first.",
+    b: [["Demand", [["More work than planned", "Arrivals per hour against plan"], ["It all arrives at once", "Arrivals by hour of day"]]],
+        ["The slowest step", [["One step has a queue", "Rate and queue length at every step"], ["That step sits idle", "Changeovers, breakdowns, waiting"]]],
+        ["Flow", [["Work comes back to be redone", "Error rate by step"], ["Handovers wait", "Time between steps, not in them"]]]] }
+};
+
+// Worked example (invented company and figures)
+const STEPS = [
+  { n: "Define", h: "Agree on the question before you answer it", p: "Write down who decides, what they're choosing between and what success looks like. Ask about the business model, geography, timeframe and objective.", bad: "Solving “improve the business” when the board needs a yes or no on delivery." },
+  { n: "Break down", h: "Split it into parts that don't overlap", p: "Three to five branches. Together they should cover everything that could be the answer, and no cause should sit in two places.", bad: "A branch called “other factors”. It means the split isn't finished." },
+  { n: "Guess", h: "Write a guess you could be wrong about", p: "One claim per branch, specific enough that a number could kill it. Say how sure you are.", bad: "“Costs may be an issue.” Nothing could disprove that." },
+  { n: "Prioritise", h: "Work on what could change the answer", p: "Rank each guess by how much it matters and how unsure you are. Start top right. Skip bottom left.", bad: "Starting with the data that's easiest to get." },
+  { n: "Analyse", h: "Follow the money", p: "Set up the sum in words first, then calculate. After every number, say what it means for the decision.", bad: "Reading out figures without a conclusion." },
+  { n: "Synthesise", h: "Put the answer on top", p: "Lead with the conclusion. Under it, two to four reasons, each with its best piece of evidence.", bad: "Retelling the analysis in the order you did it." },
+  { n: "Recommend", h: "Finish with a decision", p: "Recommendation, reasons, risks, next steps. Give each risk a response and each action an owner and a date.", bad: "“It depends” with no view on what it depends on." }
+];
+
+const PROBLEMS = [["profit", "Profit is falling"], ["cost", "Cut costs"], ["entry", "Enter a market"], ["growth", "Grow revenue"], ["price", "Set a price"], ["product", "Launch a product"], ["gtm", "Reposition or go to market"], ["rival", "Respond to a rival"], ["deal", "Buy or sell a business"], ["org", "Fix the organisation"], ["ops", "Speed up operations"], ["gonogo", "Go or no-go"]];
+const FW = [
+  { n: "Profit tree", f: ["profit", "cost", "price", "entry", "gonogo"], u: "Splits profit into revenue and cost, then keeps splitting until one line explains the change.", p: ["Price", "Volume", "Mix", "Variable cost per unit", "Fixed cost"], t: "Rename the lines for the industry. In oil it's “pipelines”, not “transport”." },
+  { n: "Five Forces", f: ["entry", "rival"], u: "Tells you whether anyone makes good money in this market, and why.", p: ["New entrants", "Buyer power", "Supplier power", "Substitutes", "Rivalry"], t: "It describes an industry. It won't tell you whether your company should act." },
+  { n: "3Cs", f: ["entry", "rival", "product", "deal"], u: "Checks whether you can win, once the market looks worth winning.", p: ["Company", "Customers", "Competitors"], t: "Three lists aren't an answer. End with the one advantage that matters." },
+  { n: "Ansoff matrix", f: ["growth"], u: "Lists every way to grow, from safest to riskiest.", p: ["Same product, same market", "New product", "New market", "Both new"], t: "Start with the first box. Most cases are won there." },
+  { n: "Growth-share matrix and profit pool", f: ["growth", "deal"], u: "Decides which business units get money and which give it.", p: ["Stars", "Cash cows", "Question marks", "Dogs", "Where the profit sits"], t: "Follow profit, not revenue. The biggest segment is often the poorest." },
+  { n: "Value chain", f: ["profit", "cost", "ops"], u: "Walks the product from supplier to customer to find where cost builds up.", p: ["Inbound", "Operations", "Outbound", "Sales", "Service"], t: "Benchmark each step before you cut. Some of the expensive ones are what customers pay for." },
+  { n: "Three price anchors", f: ["price", "product"], u: "Sets a floor, a ceiling and a reality check for any price.", p: ["Cost", "Value to the buyer", "Price of alternatives"], t: "Cost tells you the lowest price, never the right one." },
+  { n: "Jobs to be done", f: ["product", "growth", "gtm"], u: "Groups customers by what they're trying to get done.", p: ["The job", "What they use now", "Why they'd switch", "Why they wouldn't"], t: "Age and income rarely explain why someone buys." },
+  { n: "4Ps and 4Cs", f: ["gtm"], u: "Builds the offer from the seller's side, then tests it from the buyer's.", p: ["Product / need", "Price / cost to them", "Place / convenience", "Promotion / conversation"], t: "Use the Ps for options and the Cs to knock them out. Don't recite all eight." },
+  { n: "Deal screen", f: ["deal"], u: "Three separate tests. A deal has to pass each one.", p: ["Good business alone?", "Worth more to us?", "Can we integrate it?"], t: "A strong score on one test doesn't rescue a fail on another." },
+  { n: "7S", f: ["org"], u: "Finds which part of the organisation is out of step after a merger or a new strategy.", p: ["Strategy", "Structure", "Systems", "Shared values", "Skills", "Staff", "Style"], t: "Two or three of these are the real issue. Name them and drop the rest." },
+  { n: "Bottleneck", f: ["ops"], u: "The slowest step sets the pace of the whole line.", p: ["Rate of each step", "Slowest step", "Queue before it", "Idle time in it"], t: "Speeding up any other step changes nothing. Try it in the simulator below." },
+  { n: "Break-even", f: ["profit", "gonogo", "entry", "product"], u: "How many you must sell before it pays. Often enough to settle the question.", p: ["Fixed cost", "Price", "Variable cost", "Units needed"], t: "Then ask if that volume is realistic. The sum is only half of it." },
+  { n: "Impact and effort grid", f: ["cost", "org", "growth"], u: "Sorts a long list of ideas into what to do on Monday.", p: ["Do now", "Plan", "Fill in", "Drop"], t: "Score with numbers where you can. Otherwise everything lands in “do now”." }
+];
+
+const FORMULAS = [
+  ["Profit", "(price − variable cost) × units − fixed cost"], ["Contribution margin", "price − variable cost"], ["Break-even units", "fixed cost ÷ contribution margin"],
+  ["Margin", "profit ÷ revenue"], ["Markup", "(price − cost) ÷ cost"], ["Payback", "investment ÷ yearly profit"], ["ROI", "(gain − cost) ÷ cost"],
+  ["Years to double", "72 ÷ growth rate in %"], ["CAGR", "(end ÷ start)^(1 ÷ years) − 1"], ["Value of a steady cash flow", "cash flow ÷ (discount rate − growth)"],
+  ["Relative share", "our share ÷ biggest rival's share"], ["Price elasticity", "% change in volume ÷ % change in price"], ["Utilisation", "output ÷ maximum output"],
+  ["Inventory turns", "cost of goods sold ÷ average inventory"], ["Items in a queue", "arrival rate × time each one waits"]
+];
+
+const FRACTIONS = [["1/6", "16.7%"], ["1/7", "14.3%"], ["1/8", "12.5%"], ["1/9", "11.1%"], ["1/11", "9.1%"], ["1/12", "8.3%"], ["1/15", "6.7%"], ["1/16", "6.25%"]];
+
+// Guesstimates. drivers: [label, start value, min, max, step, * or /, n | %]
+const GUESS = [
+  { q: "How many cups of chai are sold in Mumbai every day?", u: "cups a day", d: [["People in the metro area", 21e6, 10e6, 30e6, 1e6, "*", "n"], ["Share who drink chai daily", 70, 20, 95, 5, "*", "%"], ["Cups each", 2.5, 1, 6, .5, "*", "n"]], c: "Divide by the number of tea stalls you'd expect. Could one stall really pour that many?" },
+  { q: "How many smartphones are sold in India each year?", u: "phones a year", d: [["Population", 1.45e9, 1.3e9, 1.6e9, 5e7, "*", "n"], ["Share who own one", 50, 20, 90, 5, "*", "%"], ["Years before replacing it", 4.5, 1.5, 7, .5, "/", "n"]], c: "Industry trackers put it at about 150 million a year. If you're far off, check the replacement cycle first." },
+  { q: "How much does one mall café earn in a year?", u: "a year", pre: "$", d: [["Seats", 40, 10, 120, 5, "*", "n"], ["Customers per seat per day", 8, 2, 20, 1, "*", "n"], ["Average spend ($)", 6, 2, 20, 1, "*", "n"], ["Days open", 360, 250, 365, 5, "*", "n"]], c: "Rent usually needs to stay well under a fifth of sales. Would this café survive its lease?" },
+  { q: "How many auto-rickshaws are there in Bengaluru?", u: "autos", d: [["People", 13e6, 8e6, 18e6, 5e5, "*", "n"], ["Share using one on a given day", 10, 2, 30, 1, "*", "%"], ["Trips per user", 1.5, 1, 4, .5, "*", "n"], ["Trips one auto can do", 12, 5, 25, 1, "/", "n"]], c: "Divide the city's people by your answer. Does that many people per auto feel right on the street?" },
+  { q: "What do all the pigeons in New York City weigh?", u: "kg", d: [["City area (sq km)", 780, 500, 1000, 20, "*", "n"], ["Pigeons per sq km", 2500, 500, 10000, 500, "*", "n"], ["Weight of one (kg)", .3, .2, .5, .05, "*", "n"]], c: "Compare the pigeon count with 8 million residents. How many people per pigeon?" },
+  { q: "How many piano tuners work in Chicago?", u: "tuners", d: [["Households", 1.1e6, 8e5, 1.5e6, 5e4, "*", "n"], ["Share with a piano", 5, 1, 20, 1, "*", "%"], ["Tunings per piano per year", 1, .5, 3, .5, "*", "n"], ["Tunings one tuner does a year", 1000, 400, 1500, 50, "/", "n"]], c: "You left out schools, churches and concert halls. How much would they add?" },
+  { q: "How big is ride-hailing in India's tier-2 cities?", u: "a year", pre: "₹", d: [["People in tier-2 cities", 1e8, 5e7, 2e8, 1e7, "*", "n"], ["Share with a smartphone", 50, 20, 90, 5, "*", "%"], ["Share who use the apps", 20, 5, 60, 5, "*", "%"], ["Trips a month", 3, 1, 12, 1, "*", "n"], ["Fare (₹)", 120, 50, 300, 10, "*", "n"], ["Months", 12, 12, 12, 1, "*", "n"]], c: "That's gross fares. The platform keeps only its commission." },
+  { q: "How many weddings take place in India each year?", u: "weddings", d: [["Population", 1.45e9, 1.3e9, 1.6e9, 5e7, "*", "n"], ["Share reaching marrying age each year", 1.7, 1, 3, .1, "*", "%"], ["Share who marry", 90, 60, 100, 5, "*", "%"], ["People per wedding", 2, 2, 2, 1, "/", "n"]], c: "About 10 million a year is the figure usually quoted." },
+  { q: "How many public chargers does a country with 10 million EVs need?", u: "chargers", d: [["EVs on the road", 1e7, 1e6, 3e7, 1e6, "*", "n"], ["Share relying on public charging", 20, 5, 80, 5, "*", "%"], ["Sessions a week", 2, 1, 5, .5, "*", "n"], ["Sessions one charger handles a week", 40, 10, 100, 5, "/", "n"]], c: "Work out EVs per charger. Around 10 is a common planning figure, but it covers slow chargers too." },
+  { q: "How many pizzas are ordered in a big city on a Friday night?", u: "orders", d: [["Households", 3e6, 1e6, 8e6, 5e5, "*", "n"], ["Share ordering in", 15, 5, 40, 1, "*", "%"], ["Share choosing pizza", 30, 5, 60, 5, "*", "%"]], c: "Check it from the other side: riders on shift × deliveries each." },
+  { q: "How big is pet insurance in a UK-sized country?", u: "a year", pre: "£", d: [["Households", 28e6, 1e7, 5e7, 1e6, "*", "n"], ["Share with a pet", 50, 20, 80, 5, "*", "%"], ["Share insured", 25, 5, 60, 5, "*", "%"], ["Premium a year (£)", 350, 100, 800, 25, "*", "n"]], c: "One policy per home is a simplification. What does a two-dog household do to it?" },
+  { q: "How many commercial flights take off worldwide each day?", u: "flights a day", d: [["Airports with scheduled flights", 4000, 1000, 6000, 250, "*", "n"], ["Average departures a day", 25, 5, 100, 5, "*", "n"]], c: "About 100,000 a day is the figure usually quoted. Notice how a few giant hubs pull the average up." },
+  { q: "What does one 10-hour flight cost the airline?", u: "per flight", pre: "$", d: [["Hours", 10, 6, 16, 1, "*", "n"], ["Fuel burned per hour (tonnes)", 7, 4, 12, .5, "*", "n"], ["Fuel price per tonne ($)", 800, 500, 1300, 50, "*", "n"], ["Fuel as a share of total cost", 30, 20, 45, 1, "/", "%"]], c: "Divide by 300 seats. Is the cost per seat below a normal fare?" },
+  { q: "How many WhatsApp messages are sent each day?", u: "messages a day", d: [["Users", 3e9, 1e9, 4e9, 1e8, "*", "n"], ["Share active on a given day", 80, 30, 100, 5, "*", "%"], ["Messages each", 45, 5, 150, 5, "*", "n"]], c: "WhatsApp said about 100 billion a day in 2020." },
+  { q: "How many pages does a large university print in a year?", u: "pages", d: [["Students and staff", 40000, 10000, 80000, 5000, "*", "n"], ["Pages each per day", 3, .5, 15, .5, "*", "n"], ["Working days", 200, 120, 300, 10, "*", "n"]], c: "Turn it into pallets of paper. Would that fit the delivery bay?" },
+  { q: "How much water does a city of a million use each day?", u: "litres a day", d: [["People", 1e6, 5e5, 5e6, 1e5, "*", "n"], ["Litres each at home", 150, 50, 400, 10, "*", "n"], ["Homes as a share of all use", 60, 30, 90, 5, "/", "%"]], c: "An Olympic pool holds 2.5 million litres. How many pools a day is that?" },
+  { q: "How many cash machines does Brazil need?", u: "machines", d: [["Population", 2.15e8, 1.8e8, 2.4e8, 5e6, "*", "n"], ["Share using cash each week", 50, 10, 90, 5, "*", "%"], ["Withdrawals a week", 1, 1, 4, 1, "*", "n"], ["Withdrawals one machine serves a week", 700, 200, 2000, 50, "/", "n"]], c: "Remote towns need a machine even if it's rarely used. Which way does that push the answer?" },
+  { q: "How big is ghostwriting LinkedIn posts for executives?", u: "a year", pre: "$", d: [["Executives and founders who post", 5e5, 1e5, 2e6, 5e4, "*", "n"], ["Share paying for help", 3, 1, 20, 1, "*", "%"], ["Spend a year ($)", 12000, 2000, 60000, 1000, "*", "n"]], c: "How many full-time writers would that revenue support?" },
+  { q: "How many golf balls fit in a school bus?", u: "golf balls", d: [["Space inside (cubic cm)", 4e7, 2e7, 6e7, 1e6, "*", "n"], ["Share not taken by seats", 85, 50, 100, 5, "*", "%"], ["Share filled when balls are poured in", 64, 50, 74, 1, "*", "%"], ["Volume of one ball (cubic cm)", 41, 38, 45, 1, "/", "n"]], c: "Poured spheres fill about 64% of a space. Skipping that step is the classic mistake." },
+  { q: "What is one minute of an IPL broadcast worth?", u: "per minute", pre: "₹", d: [["Rights cost per season (₹)", 9.7e10, 5e10, 1.5e11, 1e9, "*", "n"], ["Matches", 74, 50, 100, 2, "/", "n"], ["Minutes per match", 210, 150, 260, 10, "/", "n"]], c: "The 2023–27 rights sold for about ₹48,390 crore. Could adverts alone cover your number?" }
+];
+
+// Cases. s: ig = Instagram reels, else school. b: a way to open it. f: first question to ask.
+const KINDS = ["Pricing", "Growth", "Profit and cost", "Operations", "Launch and entry", "Investment", "Crisis and rivals", "Public sector"];
+const CASES = [
+  { k: 1, s: "ig", q: "Double a food delivery app's revenue in one year without deeper discounts.", b: ["Order more often", "Bigger baskets", "New fees and ads", "New cities"], f: "Is that gross order value or the commission we keep?" },
+  { k: 3, s: "ig", q: "Make the Taj Mahal feel less crowded without turning anyone away.", b: ["Spread arrivals over the day", "Move people through faster", "Give them other places to be"], f: "When and where does it feel crowded?" },
+  { k: 6, s: "ig", q: "Rebuild export trust for a spice brand after two countries pull it from shelves.", b: ["Stop the harm", "Fix the source", "Prove it to regulators", "Win back buyers"], f: "What did the tests find, and in which batches?" },
+  { k: 6, s: "ig", q: "Save a children's health drink after a viral video shows how much sugar is in it.", b: ["Respond this week", "Change the recipe", "Change the claim", "Watch rivals"], f: "Are sales falling already, or only sentiment?" },
+  { k: 0, s: "ig", q: "Price a helmet that keeps the rider's head cool.", b: ["Cost floor", "Value to the rider", "Price of normal helmets"], f: "Who's buying: commuters, delivery riders or racers?" },
+  { k: 0, s: "ig", q: "Price a light bulb that never burns out.", b: ["Lifetime cost of normal bulbs", "What buyers will pay up front", "The repeat sales you lose"], f: "Do we also sell normal bulbs?" },
+  { k: 2, s: "ig", q: "Explain how a jewellery chain lost ₹150 crore on a gold-selling push in India.", b: ["Gold price moves", "Making charges and discounts", "Stock and financing"], f: "Is the loss on the gold itself or on running the campaign?" },
+  { k: 3, s: "ig", q: "Clean a 16-coach train in 14 minutes.", b: ["Work done while it's moving", "Work done in parallel", "Work you can remove"], f: "What does the crew do now, minute by minute?" },
+  { k: 0, s: "ig", q: "Price match tickets for a big cricket franchise.", b: ["Seat quality", "Opponent and day", "What else fans spend"], f: "Do we want a full stadium or the most ticket revenue?" },
+  { k: 0, s: "ig", q: "Price a subscription for a new car-cleaning startup.", b: ["Cost per wash", "How often people use it", "What they pay now"], f: "Do we go to the car, or does it come to us?" },
+  { k: 6, s: "ig", q: "Relaunch a noodle brand nationwide after a ban is lifted.", b: ["Proof it's safe", "Shelves and stock", "Which customers come back first"], f: "How much did rivals gain while we were gone?" },
+  { k: 3, s: "ig", q: "Fix an airline's overbooking problem.", b: ["Predict no-shows better", "Choose who to bump", "Cost of a bumped passenger"], f: "How often are passengers bumped, and on which routes?" },
+  { k: 1, s: "ig", q: "Find out why a motorcycle maker has stopped growing at home.", b: ["Market or share?", "Product range", "Dealers", "Price and finance"], f: "Is the whole market flat, or only us?" },
+  { k: 6, s: "ig", q: "Respond to a rival selling detergent at a third of your price.", b: ["Who is switching", "Can they sustain it", "Match, ignore or launch a second brand"], f: "Which of our customers have they taken?" },
+  { k: 0, s: "ig", q: "Decide if a pill that saves ₹38,000 in later care should cost ₹300.", b: ["Value to whoever pays", "Access and volume", "Regulator and public reaction"], f: "Who pays for the pill, and who gets the saving?" },
+  { k: 6, s: "ig", q: "Protect a chocolate brand after contamination is found in its best-selling bar.", b: ["Recall scope", "Cause", "What to say and when"], f: "Is anyone ill, and do we know which batches?" },
+  { k: 0, s: "ig", q: "Set the toll on a new expressway built to halve road deaths.", b: ["Cost to recover", "Value of time saved", "Traffic you push back to the old road"], f: "Is the goal to recover the cost or to move traffic?" },
+  { k: 2, s: "IIM Ahmedabad", q: "Find out why a bank branch costs more per customer each year, and fix the service model.", b: ["What customers come in for", "Time per visit", "Staffing and space"], f: "Did cost rise, or did customer numbers fall?" },
+  { k: 2, s: "IIM Ahmedabad", q: "Cut the yearly cost of a leased company jet: shorter lease, longer lease or share it?", b: ["Hours actually flown", "Fixed lease cost", "Cost of the alternatives"], f: "How many hours a year does it fly?" },
+  { k: 7, s: "INSEAD", q: "Help a publicly funded art museum earn more without losing its public purpose.", b: ["More visitors", "More per visitor", "Donors and partners"], f: "Is general entry free, and does that have to stay?" },
+  { k: 2, s: "INSEAD", q: "Turn around a 50-branch bank, and decide if it should drop a little-used counter service.", b: ["Revenue lines", "Branch cost", "What the service brings in with it"], f: "Do people who use that service also hold accounts?" },
+  { k: 3, s: "Cornell Johnson", q: "Decide if a bank should move its lending process to a new system.", b: ["Cost per loan", "Speed and errors", "Cost and risk of switching"], f: "How many loans a year, and how long does each take?" },
+  { k: 1, s: "Cornell Johnson", q: "Help a discount clothing chain that sells only in North America decide where to go next.", b: ["More from current stores", "Online", "New countries"], f: "Are existing stores still growing?" },
+  { k: 2, s: "Cornell Johnson", q: "Make a two-city bike-share scheme profitable.", b: ["Rides per bike", "Revenue per ride", "Moving and repairing bikes"], f: "Do both cities lose money?" },
+  { k: 7, s: "Cornell Johnson", q: "Decide which countries get a limited supply of polio vaccine first.", b: ["Need", "Ability to deliver it", "Risk of spread"], f: "Are we minimising cases this year or ending the disease sooner?" },
+  { k: 5, s: "Chicago Booth", q: "An investor is offered free land for a 400-room hotel beside an army base. Should they build?", b: ["Who would stay", "Build cost and margin", "Why the land is free"], f: "Where do visitors to the base sleep today?" },
+  { k: 4, s: "Chicago Booth", q: "A burger chain is offered a site inside an airport terminal. Take it?", b: ["Passengers walking past", "Cost of an airport lease", "Can the kitchen keep up"], f: "How many passengers pass that spot each day?" },
+  { k: 5, s: "Chicago Booth", q: "Decide whether to pay for the final trial of a vaccine.", b: ["Chance it's approved", "Value if it is", "Cost of the trial"], f: "What were the odds for similar vaccines at this stage?" },
+  { k: 6, s: "NYU Stern", q: "Prepare a national burrito chain for a severe flu season.", b: ["Fewer customers", "Sick staff", "Delivery and pickup"], f: "How far did sales drop in the last bad season?" },
+  { k: 4, s: "NYU Stern", q: "Decide if petrol-station shops should go checkout-free, and whether to build the technology or partner.", b: ["Sales from shorter queues", "Labour saved", "Build, buy or partner"], f: "How many customers leave because of the queue?" },
+  { k: 7, s: "Duke Fuqua", q: "Advise a government on a fast-growing population of invasive hippos.", b: ["Harm if nothing happens", "Relocate, sterilise or cull", "Public opinion"], f: "How fast is the herd growing?" },
+  { k: 3, s: "Duke Fuqua", q: "Cut a chip maker's carbon emissions without cutting output.", b: ["Where emissions come from", "Cost per tonne saved", "What customers require"], f: "Is it mostly electricity or process gases?" },
+  { k: 1, s: "Michigan Ross", q: "Help a premium oyster farm grow when it already can't meet demand.", b: ["More from the same water", "More sites", "Higher price"], f: "What limits output: space, time or people?" },
+  { k: 2, s: "Michigan Ross", q: "Find out why a low-cost airline's profit fell after it bought a rival.", b: ["The old routes", "The new routes", "Costs of combining them"], f: "Was the rival profitable on its own?" },
+  { k: 5, s: "Wharton", q: "Decide if a zoo should buy a cheetah to raise visits by 20%.", b: ["Extra visits", "Cost to house and feed it", "Other ways to get 20%"], f: "What happened to visits after the last new animal?" },
+  { k: 2, s: "Wharton", q: "Save a small airline that flies only one route.", b: ["Seats filled", "Fare mix", "Train as a rival", "Second route"], f: "Who flies it: business travellers or tourists?" },
+  { k: 4, s: "Yale", q: "Decide how a small biotech should bring its addiction treatment to market.", b: ["Patients and who treats them", "Who pays", "Sell alone or license"], f: "What does the treatment replace?" }
+];
+
+const INDUSTRIES = [
+  { n: "Airlines", r: ["Seats flown", "Load factor", "Average fare"], x: "bags, seats, cargo, loyalty cards", c: "Fuel, crew, aircraft leases, airport fees", m: "Revenue and cost per available seat-km", t: "A flight's costs are nearly all fixed once it's scheduled, so the last few seats are almost pure profit." },
+  { n: "Retail", r: ["Stores", "Visits", "Share who buy", "Basket"], x: "online, own label, supplier funding", c: "Goods sold, staff, rent", m: "Same-store sales, sales per sq m, inventory turns", t: "Total sales can grow while every existing store shrinks. Ask for same-store figures." },
+  { n: "Banking", r: ["Loans", "Interest spread"], x: "account, card and advice fees", c: "Deposit interest, bad loans, branches, compliance", m: "Net interest margin, cost-to-income, default rate", t: "Fast loan growth looks great until the defaults arrive a year or two later." },
+  { n: "Pharma", r: ["Patients", "Share treated", "Share on our drug", "Price"], x: "licensing, milestone payments", c: "Research, trials, sales force, manufacturing", m: "Pipeline by phase, years of patent left", t: "Multiply by the chance of approval at each phase. Most drugs never get there." },
+  { n: "Hospitals", r: ["Beds", "Occupancy", "Revenue per stay"], x: "outpatient surgery, diagnostics", c: "Nurses and doctors, equipment, supplies", m: "Occupancy, length of stay, payer mix", t: "The patient, the prescriber and the payer are three different people." },
+  { n: "Telecoms", r: ["Subscribers", "Revenue per user"], x: "devices, business services", c: "Network, spectrum, marketing, handset subsidies", m: "Churn, revenue per user, cost to acquire", t: "One more customer costs little to serve. Losing one is expensive." },
+  { n: "Carmaking", r: ["Vehicles", "Price", "Model mix"], x: "finance, parts, servicing", c: "Materials, labour, tooling, warranty", m: "Plant utilisation, days of stock, incentives per car", t: "Parts and finance can earn more than the car does." },
+  { n: "Energy", r: ["Output", "Market price"], x: "refining, trading, retail fuel", c: "Exploration, equipment, pipelines", m: "Cost per barrel, reserve life", t: "The company doesn't set the price. Cost position and volume are what it controls." },
+  { n: "Utilities", r: ["Customers", "Usage", "Tariff"], x: "grid fees, green incentives", c: "Fuel or bought-in power, network upkeep", m: "Load factor, outage time, allowed return", t: "Regulators often cap returns. Check the rules before you propose a price rise." },
+  { n: "Software", r: ["Customers", "Price per seat", "Seats"], x: "add-ons, services, usage fees", c: "Engineers, sales, hosting", m: "Retention, cost to acquire, lifetime value", t: "Growth hides churn. Ask what last year's customers spend today." },
+  { n: "Private equity", r: ["Fund size", "Management fee"], x: "share of the gains at exit", c: "Deal team, advisers, debt interest", m: "Return on invested capital, years held, exit multiple", t: "Start from the exit. Who buys this company in five years, and why?" },
+  { n: "Nonprofits", r: ["Donors", "Gift size"], x: "grants, contracts, events", c: "Programme staff, fundraising, overhead", m: "Cost per person helped", t: "Profit isn't the goal, but money is still the limit. Agree how impact is measured first." }
+];
+
+const CHARTS = "Read the title, axes, units and years aloud. Then say the one thing that stands out, link it to what you already know, and finish with what it means for the client. On a Mekko chart, a bar's width is the segment's size and a block's area is a company's sales; a large “other” block means a fragmented market. On a waterfall, find the biggest step first. If a chart shows percentages, ask for the total before comparing.";
+
+/* ===================== Helpers ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const EASE = "cubic-bezier(.2,.8,.2,1)";
+function move(node, frames, ms = 450, delay = 0) { if (node && !calm.matches) node.animate(frames, { duration: ms, delay, easing: EASE, fill: "backwards" }); }
+const rise = (node, delay = 0) => move(node, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 420, delay);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const other = (a, now) => { let x; do x = pick(a); while (x === now && a.length > 1); return x; };
+const trim = n => String(+(+n.toPrecision(12)).toPrecision(3)); // two steps, so 36.75 stored as 36.7499… still rounds up
+function short(n, pre = "") {
+  const s = n < 0 ? "−" : "", a = Math.abs(n);
+  for (const [v, w] of [[1e12, " trillion"], [1e9, " billion"], [1e6, " million"]]) if (a >= v * .9995) return s + pre + trim(a / v) + w;
+  return s + pre + (a >= 1000 ? (+a.toPrecision(3)).toLocaleString("en-US") : trim(a));
+}
+const full = (n, pre = "") => (n < 0 ? "−" : "") + pre + Math.abs(Math.round(n)).toLocaleString("en-US");
+// Reads "40m", "1.2 billion", "15%", "₹3,000", "2 lakh"
+function readNum(s) {
+  const m = String(s).toLowerCase().replace(/[,\s$₹£€]/g, "").replace("−", "-").match(/^(-?\d*\.?\d+)(k|thousand|m|mn|million|b|bn|billion|t|tn|trillion|l|lakh|lakhs|cr|crore|crores)?(%|[a-z]*)$/);
+  if (!m) return NaN;
+  const u = m[2] || "", k = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9, t: 1e12, tn: 1e12, trillion: 1e12, l: 1e5, lakh: 1e5, lakhs: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
+  return parseFloat(m[1]) * (k[u] || 1);
+}
+// localStorage can throw in private or embedded windows
+const mem = {};
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { mem[k] = v; return false; } }, del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch {} } };
+function tween(node, to, fmt) {
+  const from = node._v ?? to; node._v = to; cancelAnimationFrame(node._f);
+  if (calm.matches || from === to || document.hidden) { node.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function step(t) { const p = Math.min(1, Math.max(0, (t - t0) / 260)); node.textContent = fmt(from + (to - from) * (1 - (1 - p) ** 3)); if (p < 1) node._f = requestAnimationFrame(step); })(t0);
+}
+function chips(box, items, now, onPick) {
+  box.innerHTML = items.map(([v, l]) => `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${v === now}">${esc(l)}</button>`).join("");
+  box.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; for (const c of box.querySelectorAll("[data-v]")) c.setAttribute("aria-pressed", c === b); onPick(b.dataset.v); };
+}
+function slider(box, list, onInput) { // [key,label,value,min,max,step,format]
+  box.innerHTML = list.map(([k, l, v, lo, hi, st]) => `<label class="sl"><span>${esc(l)}</span><output></output><input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${st}" value="${v}"></label>`).join("");
+  const val = {}, read = () => box.querySelectorAll("input").forEach((i, n) => { val[i.dataset.k] = +i.value; i.previousElementSibling.textContent = list[n][6](+i.value); });
+  box.oninput = () => { read(); onInput(val); }; read(); onInput(val);
+}
+
+/* ===================== Nav ===================== */
+{
+  const links = [...$("links").querySelectorAll("a")], ink = $("ink"); let cur = links[0];
+  const place = () => { ink.style.transform = `translateX(${cur.offsetLeft}px) scaleX(${cur.offsetWidth / 100})`; };
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const l = links.find(a => a.hash === "#" + e.target.id); if (!l) return;
+    cur.removeAttribute("aria-current"); cur = l; cur.setAttribute("aria-current", "true"); place();
+    const box = $("links"); if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: l.offsetLeft - 40, behavior: calm.matches ? "auto" : "smooth" });
+  }), { rootMargin: "-30% 0px -65% 0px" });
+  links.forEach(a => seen.observe(document.querySelector(a.hash))); addEventListener("resize", place); place();
+}
+
+/* ===================== Issue tree ===================== */
+{
+  const box = $("treeBox"); let key = "profit", marks = [], timers = [], story = false;
+  const leaves = () => TREES[key].b.flatMap(b => b[1]);
+  const stop = () => { timers.forEach(clearTimeout); timers = []; $("treePlay").textContent = "Show me one"; };
+  const state = list => list.includes("h") ? "h" : list.every(m => m === "x") ? "x" : "";
+  const WORD = { h: "This is it", x: "Ruled out", "": "Open" };
+  function build() {
+    const t = TREES[key]; marks = leaves().map(() => ""); let n = 0;
+    box.innerHTML = `<div class="nd root">${esc(t.root)}</div><div class="groups">` + t.b.map(([b, ls]) =>
+      `<div class="grp"><div class="nd br">${esc(b)}</div><div class="lvs">` + ls.map(([l, a]) => `<button type="button" class="nd lf" data-i="${n++}" title="Ask for: ${esc(a)}"><span>${esc(l)}</span><i></i></button>`).join("") + `</div></div>`).join("") + `</div>`;
+    box.insertAdjacentHTML("afterbegin", "<svg aria-hidden='true'></svg>");
+    paint(); wires(true);
+    move(box.querySelector(".root"), [{ transform: "scale(.85)", opacity: 0 }, { transform: "none", opacity: 1 }], 350);
+    box.querySelectorAll(".br").forEach((e, i) => move(e, [{ transform: "translateX(-26px)", opacity: 0 }, { transform: "none", opacity: 1 }], 420, 220 + i * 90));
+    box.querySelectorAll(".lf").forEach((e, i) => move(e, [{ transform: "translateX(-26px)", opacity: 0 }, { transform: "none", opacity: 1 }], 420, 520 + i * 55));
+  }
+  function wires(draw) {
+    // layout positions, not getBoundingClientRect: the boxes may still be sliding in
+    const svg = box.querySelector("svg"), R = e => ({ l: e.offsetLeft, r: e.offsetLeft + e.offsetWidth, t: e.offsetTop, b: e.offsetTop + e.offsetHeight, m: e.offsetTop + e.offsetHeight / 2 });
+    const join = (a, c) => { const p = R(a), q = R(c); return q.l > p.r ? `M${p.r} ${p.m}C${(p.r + q.l) / 2} ${p.m} ${(p.r + q.l) / 2} ${q.m} ${q.l} ${q.m}` : `M${p.l + 12} ${p.b}V${q.m - 8}Q${p.l + 12} ${q.m} ${p.l + 20} ${q.m}H${q.l}`; };
+    const root = box.querySelector(".root"), ds = [];
+    box.querySelectorAll(".grp").forEach(g => { const br = g.querySelector(".br"); ds.push([join(root, br), br, 120]); g.querySelectorAll(".lf").forEach(l => ds.push([join(br, l), l, 430])); });
+    if (svg.children.length !== ds.length) svg.innerHTML = ds.map(() => "<path/>").join("");
+    ds.forEach(([d, node, wait], i) => { const p = svg.children[i]; p.setAttribute("d", d); node._w = p; p.setAttribute("class", node.classList.contains("h") ? "h" : node.classList.contains("x") ? "x" : "");
+      if (draw && !calm.matches) { const L = p.getTotalLength(); move(p, [{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], 520, wait + i * 28); } });
+  }
+  function paint() {
+    let n = 0;
+    box.querySelectorAll(".grp").forEach(g => { const ms = [];
+      g.querySelectorAll(".lf").forEach(l => { const m = marks[n++]; ms.push(m); l.classList.toggle("h", m === "h"); l.classList.toggle("x", m === "x"); l.lastElementChild.textContent = WORD[m]; });
+      const s = state(ms), br = g.querySelector(".br"); br.classList.toggle("h", s === "h"); br.classList.toggle("x", s === "x"); });
+    box.querySelectorAll(".br,.lf").forEach(e => e._w?.setAttribute("class", e.classList.contains("h") ? "h" : e.classList.contains("x") ? "x" : ""));
+    const ls = leaves(), hit = ls.filter((_, i) => marks[i] === "h").map(l => l[0].toLowerCase()), out = marks.filter(m => m === "x").length, next = ls.find((_, i) => !marks[i]);
+    const v = $("verdict");
+    if (story && !next) v.innerHTML = `<b>Example answer:</b> ${esc(TREES[key].ans)}`;
+    else if (!hit.length && !out) v.innerHTML = `<b>Nothing tested yet.</b> Start with the branch most likely to change the answer.`;
+    else if (!next && !hit.length) v.innerHTML = `<b>Everything is ruled out.</b> Either a test was wrong or the tree is missing a branch.`;
+    else v.innerHTML = (hit.length ? `<b>So far it comes down to ${esc(hit.join(" and "))}.</b> ` : `<b>${out} ruled out.</b> `) + (next ? `Next, test “${esc(next[0].toLowerCase())}”. Ask for: ${esc(next[1].charAt(0).toLowerCase() + next[1].slice(1))}.` : "That's your answer. Now say what to do about it.");
+  }
+  function play(wait) {
+    stop(); story = true; marks = marks.map(() => ""); paint(); const d = TREES[key].demo;
+    if (calm.matches) { marks = [...d]; paint(); return; }
+    $("treePlay").textContent = "Stop";
+    [...d].forEach((m, i) => timers.push(setTimeout(() => { marks[i] = m; paint(); const l = box.querySelectorAll(".lf")[i]; move(l, m === "h" ? [{ transform: "scale(1.07)" }, { transform: "none" }] : [{ transform: "translateX(7px)" }, { transform: "none" }], 320); if (i === d.length - 1) stop(); }, wait + i * 650)));
+  }
+  box.onclick = e => { const l = e.target.closest(".lf"); if (!l) return; stop(); if (story) marks = marks.map(() => ""); story = false; const i = +l.dataset.i; // first click after the demo starts a fresh attempt
+     marks[i] = { "": "h", h: "x", x: "" }[marks[i]]; paint(); move(l, [{ transform: "scale(.96)" }, { transform: "none" }], 200); };
+  $("treeClear").onclick = () => { stop(); story = false; marks = marks.map(() => ""); paint(); };
+  $("treePlay").onclick = () => timers.length ? stop() : play(250);
+  chips($("treeTabs"), Object.entries(TREES).map(([k, t]) => [k, t.tab]), key, k => { stop(); story = false; key = k; build(); });
+  build(); play(1700);
+  const size = new ResizeObserver(() => wires(false)); size.observe(box);
+}
+
+/* ===================== Daily briefing ===================== */
+const DAYS = BRIEFING.days, KIND = { rise: "Profit up", fall: "Profit down", launch: "New business", deal: "Deal", economy: "Economy", idea: "New thinking" };
+const longDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+{
+  const list = $("newsList"), view = $("news"); let day = DAYS[0], at = 0;
+  const mark = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${{ rise: '<path d="M2 13 7 7l3 3 4-7M10 3h4v4"/>', fall: '<path d="m2 3 5 6 3-3 4 7M10 13h4V9"/>', launch: '<path d="M8 14V2M3 7l5-5 5 5"/>', deal: '<circle cx="5.5" cy="8" r="4"/><circle cx="10.5" cy="8" r="4"/>', economy: '<path d="M2 14V9M8 14V3M14 14V6"/>', idea: '<path d="M8 2v3M8 11v3M2 8h3M11 8h3"/><circle cx="8" cy="8" r="2"/>' }[k]}</svg>`;
+  function show(i, animate = true) {
+    at = i; const n = day.items[i]; [...list.children].forEach((b, x) => b.setAttribute("aria-pressed", x === i));
+    view.innerHTML = `<p class="kind k-${n.k}">${mark(n.k)}${KIND[n.k]}</p><h3>${esc(n.t)}</h3><p>${esc(n.w)}</p><div class="so"><b>What to take from it</b><p>${esc(n.so)}</p></div><p><b>Try it as a case.</b> ${esc(n.q)}</p><p class="small">Useful here: ${n.f.map(esc).join(", ")}</p><div class="row"><button class="btn go" id="newsAI">Practise it with the coach</button><a href="${esc(n.s.u)}" target="_blank" rel="noopener noreferrer">${esc(n.s.n)}, ${longDate(n.s.d)}</a></div>`;
+    $("newsAI").onclick = () => coachWith("case", `Interview me on a case based on recent news. Background: ${n.w} The question: ${n.q} Read me the prompt, then wait for my questions.`);
+    if (!animate) return; [...view.children].forEach((e, x) => rise(e, x * 55));
+    view.querySelectorAll(".kind path").forEach(p => { const L = p.getTotalLength(); move(p, [{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], 700, 120); });
+  }
+  function open(d, animate = true) {
+    day = DAYS.find(x => x.date === d) || DAYS[0]; $("newsDate").textContent = longDate(day.date);
+    list.innerHTML = day.items.map((n, i) => `<button type="button" data-i="${i}"><span class="kind k-${n.k}">${mark(n.k)}${KIND[n.k]}</span>${esc(n.t)}</button>`).join("");
+    if (animate) [...list.children].forEach((e, i) => rise(e, i * 45)); show(0, animate);
+  }
+  list.onclick = e => { const b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); if (innerWidth <= 760) view.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" }); };
+  if (DAYS.length > 1) chips($("newsDays"), DAYS.map(d => [d.date, new Date(d.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })]), DAYS[0].date, d => open(d));
+  open(DAYS[0].date, false);
+}
+
+/* ===================== Worked example ===================== */
+{
+  const conf = [["Delivery commission is eating the margin", 70], ["Ingredient prices went up", 35], ["Fewer people visit the shops", 25], ["Rents rose at renewal", 10]];
+  const fall = [["Last year", 12, 0], ["Revenue", .4], ["Ingredients", -.6], ["Labour", -.3], ["Rent", -.2], ["Commission", -3.4], ["Other", .1], ["This year", 8, 0]];
+  const waterfall = () => {
+    const W = Math.max(270, $("stage").clientWidth - ($("stage").clientWidth > 480 ? 48 : 32)), H = 280, k = W < 520, n = fall.length, bw = W / n, y = v => 28 + (13 - v) * (H - 70) / 13; let run = 0, s = "";
+    fall.forEach(([l, v, abs], i) => { const total = abs === 0, a = total ? 0 : run, b = total ? v : run + v; run = b; const top = y(Math.max(a, b)), h = Math.max(3, Math.abs(y(a) - y(b))), col = total ? "var(--ink)" : v < 0 ? "var(--red)" : "var(--pen)";
+      s += `<g class="wf"><rect x="${i * bw + 3}" y="${top}" width="${bw - 6}" height="${h}" fill="${col}"/><text x="${i * bw + bw / 2}" y="${top - 7}" text-anchor="middle" font-weight="700" font-size="${k ? 12 : 15}">${total ? "$" + v + "M" : (v > 0 ? "+" : "−") + Math.abs(v)}</text></g>`;
+      s += k ? `<text transform="translate(${i * bw + bw / 2 + 4} ${H + 40}) rotate(-90)" font-size="13">${l}</text>` : `<text x="${i * bw + bw / 2}" y="${H - 18}" text-anchor="middle" font-size="13">${l}</text>`; });
+    return `<svg width="${W}" height="${k ? H + 44 : H}" role="img" aria-label="Profit fell from 12 to 8 million dollars. Commission took 3.4 million of it.">${s}</svg><p style="font-weight:600;margin-top:4px">Commission explains $3.4M of the $4.0M fall. App orders mostly replaced shop visits, so revenue barely moved.</p>`;
+  };
+  const VIEWS = [
+    () => `<dl class="scq"><dt>Situation</dt><dd>Forty shops, $60M in sales, steady for years.</dd><dt>Complication</dt><dd>Tramline joined a delivery app. Sales rose slightly and profit dropped by a third.</dd><dt>Question</dt><dd>What should the owner change in the next year to get back to $12M?</dd><dt>First guess</dt><dd>The app costs more than it brings in.</dd></dl>`,
+    () => `<div class="mini"><div><b>Revenue</b><span>Shop sales, app sales, price per cup</span></div><div><b>Cost per cup</b><span>Ingredients, labour, app commission</span></div><div><b>Fixed cost</b><span>Rent, head office, equipment</span></div><div><b>Market</b><span>New rivals, office footfall</span></div></div>`,
+    () => `<div class="conf">` + conf.map(([l, p]) => `<div><p><span>${l}</span><span>${p}% sure</span></p><div class="track"><i style="width:${p}%"></i></div></div>`).join("") + `</div>`,
+    () => `<div class="grid2"><em style="left:10px;top:7px">Matters more</em><em style="left:10px;bottom:7px">Matters less</em><em style="right:10px;bottom:7px">Less certain</em><span class="top1" style="left:76%;top:24%">Commission<br>Do first</span><span style="left:65%;top:42%">Shop visits</span><span style="left:32%;top:33%">Ingredients</span><span style="left:22%;top:72%">Rent</span></div>`,
+    waterfall,
+    () => `<div class="pyr"><p>Keep the app, but stop giving away a quarter of every order.</p><div><p><b>It's the cause</b>Commission is $3.4M of the $4.0M fall.</p><p><b>It isn't new demand</b>Total sales grew by only $0.4M.</p><p><b>It can be fixed</b>Pickup orders pay no commission.</p></div></div>`,
+    () => `<div class="rec"><p><b>Do this:</b> move half of app orders to Tramline's own pickup, and price the rest 10% higher.</p><p><b>What it's worth:</b> about $2.2M a year, just over half the gap. $1.7M in commission saved, plus $0.5M from the higher price if volume holds.</p><p><b>Main risk:</b> regulars drop out instead of switching. Test it in five shops first and stop if orders fall more than 10%.</p><p><b>Next 90 days:</b> choose the test shops in week 2, launch pickup by week 6, decide on all 40 in week 12.</p></div>`
+  ];
+  let at = 0;
+  $("steps").innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}">${s.n}</button></li>`).join("");
+  function show(i, animate = true) {
+    at = i; const s = STEPS[i], stage = $("stage");
+    $("steps").querySelectorAll("button").forEach((b, n) => n === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+    $("stH").textContent = s.h; $("stP").textContent = s.p; $("stBad").innerHTML = `<span class="bad">Common mistake:</span> ${esc(s.bad)}`;
+    stage.innerHTML = VIEWS[i](); $("stPrev").disabled = i === 0; $("stNext").textContent = i === STEPS.length - 1 ? "Start again" : "Next step";
+    if (!animate) return;
+    [...stage.querySelectorAll("dt,dd,.mini>div,.conf>div,.grid2 span,.pyr>p,.pyr>div p,.rec p")].forEach((e, n) => e.closest(".grid2") ? move(e, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.4)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], 420, n * 90) : rise(e, n * 65));
+    stage.querySelectorAll(".track i").forEach((e, n) => move(e, [{ transform: "scaleX(0)" }, { transform: "none" }], 700, 200 + n * 80));
+    stage.querySelectorAll(".wf").forEach((e, n) => move(e, [{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "none" }], 360, n * 130));
+  }
+  const go = i => { show(i); const b = $("steps").children[i].firstChild, l = $("steps"); if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: b.offsetLeft - 60, behavior: calm.matches ? "auto" : "smooth" }); };
+  $("steps").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+  $("steps").onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (at + d + STEPS.length) % STEPS.length; go(n); $("steps").children[n].firstChild.focus(); };
+  $("stNext").onclick = () => go((at + 1) % STEPS.length); $("stPrev").onclick = () => at && go(at - 1);
+  show(0, false);
+  let w = 0; const size = new ResizeObserver(() => { const n = $("stage").clientWidth; if (at === 4 && n !== w) show(4, false); w = n; }); size.observe($("stage"));
+}
+
+/* ===================== Frameworks ===================== */
+{
+  const box = $("fws");
+  box.innerHTML = FW.map((f, i) => `<article class="fw" data-i="${i}"><h3><button type="button" aria-expanded="true">${esc(f.n)}</button></h3><p>${esc(f.u)}</p><ul>${f.p.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="tip"><b>Watch out:</b> ${esc(f.t)}</p>${f.src ? `<p class="small new">Added ${longDate(f.src.d)}. <a href="${esc(f.src.u)}" target="_blank" rel="noopener noreferrer">${esc(f.src.n)}</a></p>` : ""}</article>`).join("");
+  const cards = [...box.children], rest = document.createElement("p"); rest.textContent = "Less useful here. Open one if you want to compare.";
+  const fold = (c, off) => { c.classList.toggle("off", off); c.querySelector("button").setAttribute("aria-expanded", !off); };
+  function sort(k, animate) {
+    const was = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+    cards.forEach(c => fold(c, !FW[c.dataset.i].f.includes(k)));
+    [...cards].sort((a, b) => a.classList.contains("off") - b.classList.contains("off") || a.dataset.i - b.dataset.i).forEach((c, i, a) => { if (c.classList.contains("off") && !(i && a[i - 1].classList.contains("off"))) box.append(rest); box.append(c); });
+    if (animate) cards.forEach(c => { const a = was.get(c), b = c.getBoundingClientRect(); move(c, [{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: "none" }], 560); });
+  }
+  chips($("probs"), PROBLEMS, "profit", k => sort(k, true)); sort("profit", false);
+  box.onclick = e => { const c = e.target.closest(".fw"); if (!c) return; if (c.classList.contains("off")) fold(c, false); else if (e.target.closest("button")) fold(c, true); };
+}
+
+/* ===================== Profit simulator ===================== */
+{
+  const usd = v => "$" + v.toLocaleString("en-US"); let last;
+  function chart(v) {
+    const svg = $("be"), W = svg.clientWidth, H = 210; if (!W) return; const top = 24, base = H - 26, X = u => 4 + (W - 8) * u / 100000, max = Math.max(v.p * 1e5, v.f + v.c * 1e5), Y = m => base - (base - top) * m / max, be = v.p > v.c ? v.f / (v.p - v.c) : Infinity, ux = X(v.u);
+    let s = `<line x1="4" y1="${base}" x2="${W - 4}" y2="${base}" stroke="var(--ink)" stroke-width="2"/><path d="M${X(0)} ${Y(0)}L${X(1e5)} ${Y(v.p * 1e5)}" stroke="var(--pen)" stroke-width="3"/><path d="M${X(0)} ${Y(v.f)}L${X(1e5)} ${Y(v.f + v.c * 1e5)}" stroke="var(--red)" stroke-width="3"/>`;
+    s += `<line x1="${ux}" x2="${ux}" y1="${Y(v.u * v.p)}" y2="${Y(v.f + v.u * v.c)}" stroke="var(--ink)" stroke-width="5"/>`;
+    if (be <= 1e5) s += `<circle cx="${X(be)}" cy="${Y(be * v.p)}" r="7" fill="var(--pad)" stroke="var(--ink)" stroke-width="2"/>`;
+    s += `<text x="4" y="14" font-size="14" font-weight="600" fill="var(--pen)">Revenue</text><text x="74" y="14" font-size="14" font-weight="600" fill="var(--red)">Total cost</text><text x="4" y="${H - 7}" font-size="13">0</text><text x="${W - 4}" y="${H - 7}" font-size="13" text-anchor="end">100,000 units</text>`;
+    svg.innerHTML = s;
+  }
+  function draw(v) {
+    last = { ...v }; const pf = (p, c, u, f) => (p - c) * u - f, P = pf(v.p, v.c, v.u, v.f), be = v.p > v.c ? Math.ceil(v.f / (v.p - v.c)) : null;
+    tween($("pfBig"), P, n => full(n, "$")); $("pfBig").classList.toggle("neg", P < 0);
+    $("pfSay").textContent = be === null ? "You lose money on every unit, so no volume will fix this." : `${P < 0 ? "a loss" : "profit"} a year. Break-even is ${full(be)} units${v.u >= be ? `, so sales could fall ${Math.round((1 - be / v.u) * 100)}% before you lose money.` : `, ${full(be - v.u)} more than you sell.`}`;
+    const g = [["Price up", pf(v.p * 1.01, v.c, v.u, v.f)], ["Variable cost down", pf(v.p, v.c * .99, v.u, v.f)], ["Units up", pf(v.p, v.c, v.u * 1.01, v.f)], ["Fixed cost down", pf(v.p, v.c, v.u, v.f * .99)]].map(([l, x]) => [l, x - P]), mx = Math.max(...g.map(x => Math.abs(x[1])), 1), box = $("pfSens");
+    if (!box.children.length) box.innerHTML = g.map(([l]) => `<div><span>${l}</span><span class="track"><i></i></span><strong></strong></div>`).join("");
+    g.forEach(([, x], i) => { const r = box.children[i]; r.querySelector("i").style.transform = `scaleX(${Math.max(0, x) / mx})`; r.lastElementChild.textContent = (x < 0 ? "−" : "+") + (P > 0 ? trim(Math.abs(x) / P * 100) + "%" : "$" + (Math.abs(x) / 1000).toFixed(1) + "k"); });
+    chart(v);
+  }
+  slider($("pfS"), [["p", "Price", 20, 5, 50, 1, usd], ["c", "Variable cost per unit", 12, 1, 45, 1, usd], ["u", "Units sold", 50000, 5000, 100000, 1000, v => full(v)], ["f", "Fixed cost", 300000, 0, 1000000, 10000, usd]], draw);
+  const size = new ResizeObserver(() => last && chart(last)); size.observe($("be"));
+}
+
+/* ===================== Bottleneck simulator ===================== */
+{
+  const cv = $("line"), cx = cv.getContext("2d"), N = ["Order", "Make", "Heat", "Serve"], C = { ink: "#191b28", pen: "#1f3fbf", red: "#cf2e36", pad: "#ffe680", line: "#cdd2de", soft: "#555a6b" };
+  let rate = [70, 40, 55, 90], arrive = 50, st, W = 0, H = 250, prev = 0, on = false, raf = 0;
+  const reset = () => { st = { t: 0, next: 0, q: [[], [], [], []], job: [null, null, null, null], fly: [], out: [] }; };
+  const slow = () => rate.indexOf(Math.min(...rate));
+  function tick(dt) { // dt in shop minutes
+    st.t += dt; st.next -= dt;
+    if (st.next <= 0) { st.next += 60 / arrive; if (st.q[0].length < 60) st.fly.push({ to: 0, p: 0 }); }
+    st.fly = st.fly.filter(d => { d.p += dt / .5; if (d.p < 1) return true; if (d.to < 4) st.q[d.to].push(1); else st.out.push(st.t); return false; });
+    for (let i = 0; i < 4; i++) { if (st.job[i] !== null) { st.job[i] -= dt; if (st.job[i] <= 0) { st.job[i] = null; st.fly.push({ to: i + 1, p: 0 }); } } if (st.job[i] === null && st.q[i].length) { st.q[i].pop(); st.job[i] = 60 / rate[i]; } }
+    while (st.out[0] < st.t - 60) st.out.shift();
+  }
+  function paint() {
+    if (!W) return; cx.clearRect(0, 0, W, H); const cw = W / 4, y = 168, b = slow(), limited = arrive > rate[b], bw = Math.min(cw - 14, 118);
+    cx.strokeStyle = C.line; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, y + 22); cx.lineTo(W, y + 22); cx.stroke(); cx.textAlign = "center";
+    cx.fillStyle = C.ink; for (const d of st.fly) { const a = cw * (d.to - .5), z = cw * (d.to + .5); cx.beginPath(); cx.arc(a + (z - a) * d.p, y + 22, 6, 0, 7); cx.fill(); } // drawn first, so they pass behind the steps
+    for (let i = 0; i < 4; i++) {
+      const x = cw * (i + .5), busy = st.job[i] !== null; cx.fillStyle = i === b && limited ? C.red : busy ? C.pen : C.ink; cx.fillRect(x - bw / 2, y, bw, 44);
+      if (busy) { cx.fillStyle = "rgba(255,255,255,.35)"; cx.fillRect(x - bw / 2, y + 38, bw * (1 - st.job[i] * rate[i] / 60), 6); }
+      cx.fillStyle = "#fff"; cx.font = `600 ${cw < 90 ? 13 : 15}px ${getComputedStyle(cv).fontFamily}`; cx.fillText(N[i], x, y + 25); cx.fillStyle = C.soft; cx.font = `500 13px ${getComputedStyle(cv).fontFamily}`; cx.fillText(rate[i] + "/hour", x, y + 63);
+      const q = st.q[i].length, per = 4, show = Math.min(q, 32); cx.fillStyle = i === b && limited ? C.red : C.pen;
+      for (let k = 0; k < show; k++) { cx.beginPath(); cx.arc(x + (k % per - 1.5) * 15, y - 14 - Math.floor(k / per) * 15, 5.5, 0, 7); cx.fill(); }
+      if (q) { cx.fillStyle = C.ink; cx.font = `600 13px ${getComputedStyle(cv).fontFamily}`; cx.fillText(q + (q >= 60 && i === 0 ? "+" : "") + " waiting", x, y - 14 - Math.ceil(show / per) * 15 - 4); }
+    }
+  }
+  function loop(t) { const dt = Math.min(.1, (t - prev) / 1000 || 0); prev = t; tick(dt); paint(); raf = on ? requestAnimationFrame(loop) : 0; }
+  function say() {
+    const b = slow(), cap = Math.min(...rate), out = Math.min(arrive, cap); tween($("btBig"), out, n => Math.round(n) + " an hour");
+    $("btSay").textContent = arrive > cap ? `is all this shop can serve. ${N[b]} is the slowest step, so ${arrive - cap} more people join the queue every hour.` : `is every customer who walks in. The shop could handle ${cap}, so more demand would help and faster steps wouldn't.`;
+  }
+  const hr = v => v + "/hour";
+  slider($("btS"), [["a", "Customers arriving", 50, 10, 100, 5, hr], ["0", "Order", 70, 20, 100, 5, hr], ["1", "Make", 40, 20, 100, 5, hr], ["2", "Heat", 55, 20, 100, 5, hr], ["3", "Serve", 90, 20, 100, 5, hr]], v => { arrive = v.a; rate = [v[0], v[1], v[2], v[3]]; say(); if (st) paint(); });
+  reset(); for (let i = 0; i < 700; i++) tick(.1); // open with an hour already run, so the queue is visible
+  const size = new ResizeObserver(() => { W = cv.clientWidth; const d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); paint(); }); size.observe(cv);
+  const vis = new IntersectionObserver(([e]) => { on = e.isIntersecting && !calm.matches; if (on && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } }); vis.observe(cv);
+}
+
+/* ===================== Mental maths ===================== */
+{
+  const r = (lo, hi, st = 1) => lo + st * Math.floor(Math.random() * ((hi - lo) / st + 1));
+  const D = [
+    () => { const p = r(15, 85, 5), n = r(120, 960, 20); return [`What is ${p}% of ${n}?`, p * n / 100, `10% is ${n / 10}. Build up from there.`]; },
+    () => { const p = r(20, 90, 5), m = pick([20, 25, 30, 40, 60, 75]), c = p * (1 - m / 100); return [`A product sells for $${p} and costs $${trim(c)} to make. What's the margin?`, m, `($${p} − $${trim(c)}) ÷ $${p}. Margin divides by price, markup by cost.`, "%"]; },
+    () => { const c = r(5, 25, 5), v = r(10, 40, 5), u = r(4, 24, 2) * 1000; return [`Fixed cost is $${full(c * u)}. Price is $${c + v}, variable cost is $${v}. How many units to break even?`, u, `Each unit contributes $${c}. Divide the fixed cost by that.`]; },
+    () => { const g = pick([3, 4, 6, 8, 9, 12]); return [`A market grows ${g}% a year. Roughly how many years until it doubles?`, 72 / g, `The rule of 72: 72 ÷ ${g}.`, " years"]; },
+    () => { const s = pick([5, 8, 12, 15, 20, 25, 35]), m = r(200, 900, 100); return [`Sales are $${trim(m * s / 100)}M in a $${m}M market. What's the market share?`, s, `1% of the market is $${m / 100}M.`, "%"]; },
+    () => { const a = r(12, 48, 2) / 10, b = r(15, 95, 5); return [`${a} million customers each spend $${b} a year. How big is the market?`, a * b * 1e6, `Do ${a} × ${b}, then add the million back.`, "", "$"]; },
+    () => { const b = r(40, 200, 20), g = pick([10, 20, 25, 50]); return [`After a ${g}% rise, a price is $${trim(b * (1 + g / 100))}. What was it before?`, b, `Divide by ${1 + g / 100}. Taking ${g}% off is the trap.`, "", "$"]; },
+    () => { const y = r(2, 8), p = r(15, 90, 5) / 10; return [`A machine costs $${trim(y * p)}M and adds $${p}M of profit a year. What's the payback in years?`, y, `Investment ÷ yearly profit.`, " years"]; },
+    () => { const p = pick([5, 10, 20]), q = pick([5, 10, 15, 20, 25]); return [`Price goes up ${p}% and volume drops ${q}%. By what % does revenue change?`, +(((1 + p / 100) * (1 - q / 100) - 1) * 100).toFixed(2), `${1 + p / 100} × ${1 - q / 100}. The changes multiply, they don't add.`, "%"]; },
+    () => { const m = pick([60, 80, 120, 160, 240]), h = pick([8, 10, 16, 20]), u = pick([50, 60, 75, 80]); return [`A line can make ${m} units an hour and runs ${h} hours a day at ${u}% utilisation. Daily output?`, m * h * u / 100, `Full output is ${full(m * h)}. Then take ${u}%.`]; }
+  ];
+  let cur, kind, right = 0, row = 0, t0 = Date.now(), done = false, wait;
+  function next() { clearTimeout(wait); kind = other(D, kind); cur = kind(); done = false; t0 = Date.now(); $("drQ").textContent = cur[0]; $("drA").value = ""; $("drMsg").textContent = "Within 2% counts. You can type 12k, 3.5m or 40%."; rise($("drQ")); }
+  $("drill").onsubmit = e => {
+    e.preventDefault(); if (done) return next(); const v = readNum($("drA").value), [, a, how, suf = "", pre = ""] = cur, shown = (Math.abs(a) >= 1e6 ? short(a, pre) : (a < 0 ? "−" : "") + pre + (Number.isInteger(a) ? full(Math.abs(a)) : trim(Math.abs(a)))) + suf;
+    if (Number.isNaN(v)) { $("drMsg").textContent = "Type a number, like 450, 12k or 3.5m."; return; }
+    const ok = Math.abs(v - a) <= Math.abs(a) * .02 + 1e-9; done = true; row = ok ? row + 1 : 0; if (ok) right++;
+    $("drMsg").textContent = `${ok ? "Right." : `It's ${shown}.`} ${how}`; $("drR").textContent = right; $("drS").textContent = row; $("drT").textContent = Math.round((Date.now() - t0) / 1000) + "s";
+    move($("drA"), ok ? [{ transform: "scale(1.05)" }, { transform: "none" }] : [{ transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-4px)" }, { transform: "none" }], 320);
+    if (ok) wait = setTimeout(next, 2600);
+  };
+  $("drN").onclick = () => { row = 0; $("drS").textContent = 0; next(); $("drA").focus(); };
+  const clock = setInterval(() => { if (!done && !document.hidden) $("drT").textContent = Math.min(999, Math.round((Date.now() - t0) / 1000)) + "s"; }, 1000);
+  $("fracs").innerHTML = FRACTIONS.map(([a, b]) => `<span>${a}<b>${b}</b></span>`).join("");
+  $("forms").innerHTML = FORMULAS.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join(""); next();
+}
+
+/* ===================== Guesstimates ===================== */
+let curGuess = GUESS[0];
+{
+  let mine = null;
+  const say = v => { const g = curGuess, x = Math.max(mine / v, v / mine); $("gMsg").innerHTML = mine ? `You said <b>${esc(short(mine, g.pre))}</b>. ${x < 1.05 ? "That's the same answer." : x <= 2 ? `That's within ${x.toFixed(1)}× of this model, which is close enough for an interview.` : x <= 10 ? `That's ${x.toFixed(1)}× ${mine > v ? "higher" : "lower"}. Find the one assumption that explains the gap.` : `That's ${full(x)}× ${mine > v ? "higher" : "lower"}. Check your zeros first.`}` : "These starting numbers are assumptions. Change any you disagree with."; };
+  function load(g) { curGuess = g; mine = null; $("gQ").textContent = g.q; $("gA").value = ""; $("gMsg").textContent = "Try it on paper before you look at the model."; rise($("gQ"));
+    $("gM").className = "model locked"; $("gM").innerHTML = `<h3>The model stays hidden until you commit to a number</h3><p>A rough answer you worked out beats a precise one you read.</p><button class="btn" id="gShow" type="button">Show it anyway</button>`; $("gShow").onclick = open; }
+  function open() {
+    const g = curGuess, m = $("gM"); m.className = "model";
+    m.innerHTML = `<h3>One way to build it</h3><div id="gD"></div><div style="border-top:2px solid var(--ink);padding-top:12px"><div class="big" id="gR"></div><p>${esc(g.u)}</p></div><p><b>Check it:</b> ${esc(g.c)}</p>`;
+    slider($("gD"), g.d.map(([l, v, lo, hi, st, op, f], i) => [i, l, v, lo, hi, st, x => f === "%" ? trim(x) + "%" : short(x)]), v => { const t = g.d.reduce((a, d, i) => { const x = d[6] === "%" ? v[i] / 100 : v[i]; return d[5] === "*" ? a * x : a / x; }, 1); tween($("gR"), t, n => short(n, g.pre)); say(t); });
+    $("gD").querySelectorAll(".sl").forEach((e, i) => { const d = g.d[i]; e.firstChild.innerHTML = `<span class="op">${i ? (d[5] === "*" ? "×" : "÷") : ""}</span>${esc(d[0])}`; if (d[2] === d[3]) e.lastChild.remove(); rise(e, i * 90); });
+  }
+  $("gF").onsubmit = e => { e.preventDefault(); const v = readNum($("gA").value); if (!(v > 0)) { $("gMsg").textContent = "Type a number above zero, like 40m or 250,000."; return; } mine = v; $("gM").classList.contains("locked") ? open() : $("gD").oninput(); };
+  $("gN").onclick = () => load(other(GUESS, curGuess));
+  $("gAI").onclick = () => coachWith("guesstimate", `Let's work on this one: ${curGuess.q} Here's my approach: `);
+  load(curGuess);
+}
+
+/* ===================== Cases and clock ===================== */
+{
+  let kind = "all", done = new Set(), cur = CASES[25];
+  try { done = new Set(JSON.parse(store.get("mbb_done") || "[]")); } catch {}
+  const src = c => c.s === "ig" ? "Instagram reel" : c.s;
+  $("caseN").textContent = CASES.length;
+  function deal(c, animate = true) {
+    cur = c; const el = $("card");
+    el.innerHTML = `<div><p class="small" style="margin-bottom:8px">${esc(KINDS[c.k])}</p><p class="q">${esc(c.q)}</p></div><div class="open" id="open" hidden><p><b>One way to open</b></p><div>${c.b.map(x => `<span>${esc(x)}</span>`).join("")}</div><p><b>First question:</b> ${esc(c.f)}</p></div><div class="row"><button class="btn go" id="cNew">New case</button><button class="btn" id="cOpen">Show an opening</button><button class="btn" id="cAI">Do it with the coach</button></div>`;
+    if (animate) move(el, [{ transform: "translate(60px,10px) rotate(4deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 420);
+    $("cNew").onclick = () => { const pool = CASES.filter(x => (kind === "all" || x.k === +kind) && !done.has(x.q)); deal(other(pool.length ? pool : CASES, cur)); $("cNew").focus({ preventScroll: true }); };
+    $("cOpen").onclick = () => { const o = $("open"); o.hidden = !o.hidden; $("cOpen").textContent = o.hidden ? "Show an opening" : "Hide it"; o.querySelectorAll("span").forEach((s, i) => rise(s, i * 90)); };
+    $("cAI").onclick = () => coachWith("case", `Interview me on this case: “${c.q}” Read me the prompt, then wait for my questions.`);
+  }
+  function list() {
+    const w = $("find").value.trim().toLowerCase(), on = CASES.filter(c => (kind === "all" || c.k === +kind) && (!w || (c.q + src(c) + KINDS[c.k]).toLowerCase().includes(w)));
+    $("list").innerHTML = on.map(c => { const i = CASES.indexOf(c), d = done.has(c.q); return `<li class="${d ? "done" : ""}"><input type="checkbox" id="c${i}" data-i="${i}" ${d ? "checked" : ""} aria-label="Done: ${esc(c.q)}"><button type="button" data-i="${i}">${esc(c.q)}</button><span>${esc(KINDS[c.k])}</span><span>${esc(src(c))}</span></li>`; }).join("");
+    $("count").textContent = (on.length === CASES.length ? "" : `${on.length} shown. `) + `${done.size} of ${CASES.length} done. Tick a case when you've finished it.`;
+  }
+  chips($("kinds"), [["all", "All"], ...KINDS.map((k, i) => [String(i), k])], "all", k => { kind = k; list(); [...$("list").children].slice(0, 10).forEach((e, i) => rise(e, i * 25)); });
+  $("kinds").insertAdjacentHTML("beforeend", `<input id="find" type="search" placeholder="Search cases" aria-label="Search cases">`); $("find").oninput = list;
+  $("list").onclick = e => { const b = e.target.closest("button"); if (!b) return; deal(CASES[b.dataset.i]); $("card").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); };
+  $("list").onchange = e => { const q = CASES[e.target.dataset.i].q; e.target.checked ? done.add(q) : done.delete(q); store.set("mbb_done", JSON.stringify([...done])); e.target.closest("li").classList.toggle("done", e.target.checked); $("count").textContent = $("count").textContent.replace(/\d+ of/, done.size + " of"); };
+  deal(cur, false); list();
+
+  const S = [["Listen and ask", 0, 3, "Repeat the goal back. Ask about business model, place, time and target."], ["Structure", 3, 6, "Ask for a minute. Draw three or four parts, then say which you'd test first."], ["Analyse", 6, 21, "One branch at a time. Say the sum in words before you calculate."], ["Recommend", 21, 25, "Answer first. Then reasons, risks and next steps."]];
+  $("ckL").innerHTML = S.map(([n, a, b]) => `<li><span>${n}</span><span>${b - a} min</span><span class="track"><i></i></span></li>`).join("");
+  let used = 0, start = 0, id = 0;
+  function face() { const s = Math.min(1500, used + (id ? (Date.now() - start) / 1000 : 0)), left = Math.ceil(1500 - s), at = S.findIndex(x => s < x[2] * 60);
+    $("ckT").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; [...$("ckL").children].forEach((li, i) => { li.classList.toggle("on", s > 0 && i === at); li.querySelector("i").style.transform = `scaleX(${Math.max(0, Math.min(1, (s / 60 - S[i][1]) / (S[i][2] - S[i][1])))})`; });
+    $("ckS").textContent = !s ? "A typical case runs about 25 minutes." : at < 0 ? "Time. Give your recommendation now, even if it's rough." : S[at][3]; if (s >= 1500 && id) { clearInterval(id); id = 0; used = 1500; $("ckGo").textContent = "Start"; } }
+  $("ckGo").onclick = () => { if (id) { used += (Date.now() - start) / 1000; clearInterval(id); id = 0; } else { if (used >= 1500) used = 0; start = Date.now(); id = setInterval(face, 250); } $("ckGo").textContent = id ? "Pause" : used ? "Resume" : "Start"; face(); };
+  $("ckR").onclick = () => { clearInterval(id); id = 0; used = 0; $("ckGo").textContent = "Start"; face(); };
+  const names = CASES.reduce((m, c) => m.set(c.s, (m.get(c.s) || 0) + 1), new Map());
+  $("credits").innerHTML = [...names].map(([n, k]) => `<li>${n === "ig" ? "Reels by @kashishmalhotra_ on Instagram" : esc(n) + " consulting club casebook"}: ${k}</li>`).join("");
+}
+
+/* ===================== Industries ===================== */
+{
+  const box = $("ind"), tabs = $("indTabs");
+  tabs.innerHTML = INDUSTRIES.map((x, i) => `<button type="button" data-i="${i}">${esc(x.n)}</button>`).join("");
+  function show(i, animate = true) { const x = INDUSTRIES[i]; [...tabs.children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+    box.innerHTML = `<h3>${esc(x.n)}</h3><div class="eq">${x.r.map(r => `<span>${esc(r)}</span>`).join("<i>×</i>")}</div><p>Plus ${esc(x.x)}.</p><dl><dt>Big costs</dt><dd>${esc(x.c)}</dd><dt>Watch</dt><dd>${esc(x.m)}</dd></dl><p class="tip">${esc(x.t)}</p>`;
+    if (animate) { box.querySelectorAll(".eq>*").forEach((e, n) => move(e, [{ opacity: 0, transform: "translateX(-22px)" }, { opacity: 1, transform: "none" }], 360, n * 70)); rise(box.querySelector("dl"), 180); rise(box.querySelector(".tip"), 280); } }
+  tabs.onclick = e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); }; show(0, false);
+}
+
+/* ===================== What the coach knows ===================== */
+/* What the coach is told: method, frameworks, guesstimates, memo stylesheet */
 const METHODOLOGY = `STRUCTURED PROBLEM-SOLVING METHOD (the classic MBB / "Bulletproof Problem Solving" process):
 1. DEFINE: state a single, specific, answerable decision question. Who decides, what are they choosing between, what's out of scope, what does success look like. Use SCQA: Situation (stable facts) -> Complication (what changed / what's at stake) -> Question (the decision question) -> Answer (a placeholder Day-1 hypothesis, to be tested not trusted).
 2. DISAGGREGATE: break the question into 3-5 MECE (Mutually Exclusive, Collectively Exhaustive) branches. Use a hypothesis tree (start from a likely answer, test the claims under it) when you have a hunch; an issue tree (bottom-up, no presupposed answer) when you don't. Depth rarely needs to exceed 3 levels. A branch phrased as an answer instead of a question, or overlapping branches, means the tree is broken.
@@ -416,9 +872,12 @@ const FRAMEWORKS = `FRAMEWORK LIBRARY (pick 1-2 that fit the problem type, don't
 - Cost & value -> Porter's Value Chain (primary + support activities) + Cost/Profit Driver Tree (Profit = Revenue - Cost; Revenue = Volume x Price; Cost = Fixed + Variable x driver) - the single most useful framework for pricing/cost-reduction/unit-economics questions.
 - Customer/growth -> Needs-based segmentation + Jobs-To-Be-Done (customers hire a product for progress on a job, not features).
 - M&A -> Strategic/Financial/Execution Deal Screen - a deal can fail any one screen and should fail with it.
+- Go-to-market/repositioning -> 4Ps (Product, Price, Place, Promotion) argued from the seller's side, cross-checked against 4Cs (Consumer, Cost, Convenience, Communication) from the buyer's side - don't use both in full, 4Ps to generate options and 4Cs to pressure-test them is usually enough.
+- Turnaround-time/throughput/capacity -> Bottleneck analysis: a system's throughput equals its single slowest/most constrained step's rate, so find that step before optimizing anything else; queuing basics (arrival rate vs. service rate, buffer size) for scheduling/overbooking-style questions.
+- Go/no-go on a new line, feature, or one-off decision -> Contribution margin (Price - Variable cost) and its break-even volume (Fixed cost / Contribution margin) - the fastest way to test whether something clears the bar before building a full P&L.
 - Quick lenses (use inline, not as full sections): 80/20, Rule of Three (never >3 top-level options/arguments), So-What Test (every fact must change what the reader believes or does).
 
-Lookup table: Market entry/expansion -> Five Forces, 3Cs, Cost Driver Tree. Growth strategy -> Growth-Share Matrix, Profit Pool, JTBD. Cost reduction/turnaround -> Cost Driver Tree, Value Chain, 80/20. Pricing -> Profit Pool, Cost Driver Tree, needs-based segmentation. M&A -> Deal Screen, 3Cs. Org design -> 7S. New product -> JTBD, 3Cs, Capability/Attractiveness. Competitive response -> Five Forces, 3Cs.`;
+Lookup table: Market entry/expansion -> Five Forces, 3Cs, Cost Driver Tree. Growth strategy -> Growth-Share Matrix, Profit Pool, JTBD. Cost reduction/turnaround -> Cost Driver Tree, Value Chain, 80/20. Pricing -> Profit Pool, Cost Driver Tree, needs-based segmentation. M&A -> Deal Screen, 3Cs. Org design -> 7S. New product -> JTBD, 3Cs, Capability/Attractiveness. Competitive response -> Five Forces, 3Cs. Go-to-market/repositioning -> 4Ps, 4Cs. Turnaround-time/throughput/capacity -> Bottleneck analysis, queuing basics. Go/no-go on a new line or feature -> Contribution margin, Cost/Profit Driver Tree.`;
 
 const GUESSTIMATES = `GUESSTIMATE / MARKET-SIZING METHOD (six steps, converged standard across case-prep sources):
 1. CLARIFY: pin down the exact unit, geography, and timeframe before any math. Restate the question back in one sentence.
@@ -429,7 +888,7 @@ const GUESSTIMATES = `GUESSTIMATE / MARKET-SIZING METHOD (six steps, converged s
 6. INTERPRET: state the so-what for the actual decision - the number is an input, not the deliverable.
 Common failure modes: reciting a memorized framework instead of thinking; picking a structure you can't picture concretely; math with no business meaning; skipping the sanity check.`;
 
-const REPORT_CSS = `:root{--ink:#16233d;--body:#2b2b2b;--muted:#6b6f76;--paper:#faf9f6;--panel:#fff;--line:#e1ded5;--line-strong:#c9c5b8;--accent:#8a6d3b;--accent-ink:#5a4626;--confirm:#2f6f5e;--reject:#9a3b32;--tag-bg:#eee9df;--font-serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--font-mono:"SF Mono","IBM Plex Mono",Menlo,monospace;--max-w:880px;--space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px}
+const REPORT_CSS = `:root{--ink:#191b28;--body:#2a2c38;--muted:#555a6b;--paper:#ffffff;--panel:#fff;--line:#cdd2de;--line-strong:#191b28;--accent:#1f3fbf;--accent-ink:#191b28;--confirm:#2f6f5e;--reject:#cf2e36;--tag-bg:#ffe680;--font-serif:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--font-mono:"SF Mono","IBM Plex Mono",Menlo,monospace;--max-w:880px;--space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--body);font-family:var(--font-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .page{max-width:var(--max-w);margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-7)}
 .cover{padding-bottom:var(--space-5);margin-bottom:var(--space-6);border-bottom:1px solid var(--line-strong)}
@@ -479,237 +938,124 @@ table.memo-table tr:last-child td{border-bottom:none}
 .roadmap .phase ul{margin:0;padding-left:16px;font-size:13px}
 .report-footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);flex-wrap:wrap;gap:var(--space-2)}`;
 
-const DESIGN_RULES = `DELIVERABLE DESIGN RULES: produce one self-contained HTML document (full <!DOCTYPE html>...<html>...</html>), inlining this exact CSS verbatim inside a <style> tag - do not alter the CSS, do not add gradients/emoji/drop-shadows/stock imagery/rounded pill buttons. Reuse the class names exactly (.page, .cover, .scqa, .governing-thought, .pillars/.pillar, .diagram with inline SVG for an issue tree, .memo-table, .risk, .roadmap, .report-footer). Cut sections that don't apply; add an extra .memo-table for an options comparison when the decision has several named paths. Use a generic label ("The Board", "the business") unless the user named their own real company. Wrap the whole HTML document in a single fenced code block starting with \\\`\\\`\\\`html so it can be extracted programmatically.`;
+const DESIGN_RULES = `DELIVERABLE DESIGN RULES: produce one self-contained HTML document (full <!DOCTYPE html>...<html>...</html>), inlining this exact CSS verbatim inside a <style> tag - do not alter the CSS, do not add gradients/emoji/drop-shadows/stock imagery/rounded pill buttons. Reuse the class names exactly (.page, .cover, .scqa, .governing-thought, .pillars/.pillar, .diagram with inline SVG for an issue tree, .memo-table, .risk, .roadmap, .report-footer). Cut sections that don't apply; add an extra .memo-table for an options comparison when the decision has several named paths. Use a generic label ("The Board", "the business") unless the user named their own real company. Wrap the whole HTML document in a single fenced code block starting with \`\`\`html so it can be extracted programmatically.
 
+SVG ISSUE-TREE TEXT WRAPPING (read this carefully - plain SVG <text> never wraps, so a long line silently overflows its box and overlaps the neighboring box instead of erroring): never put more than ~26 characters on one <text> line inside a branch box. For a branch's hypothesis/question line, manually wrap it yourself into 2-3 short <tspan> lines at the same x, each on its own dy offset, and make the box tall enough (increase rect height, e.g. 95-110px for a 3-line box instead of 80px) to fit every line plus the status line below it - do not let box height stay fixed while line count grows. Example of one correctly wrapped branch box (190px wide, hypothesis wrapped to 2 lines, box height increased to fit):
+<rect x="10" y="110" width="190" height="100" fill="#fff" stroke="#cdd2de"/>
+<text x="105" y="132" text-anchor="middle" font-size="11" fill="#1f3fbf" font-family="SF Mono, IBM Plex Mono, Menlo, monospace">1 · REGULATORY</text>
+<text x="105" y="152" text-anchor="middle" font-size="12" fill="#191b28"><tspan x="105" dy="0">Can export access be</tspan><tspan x="105" dy="15">restored in 90 days?</tspan></text>
+<text x="105" y="198" text-anchor="middle" font-size="10" fill="#2f6f5e">CONFIRM — process-fixable</text>
+If a hypothesis genuinely can't be said in two short lines, shorten the wording rather than widen the box - box width is fixed by how many branches share the row.`;
+
+const WEB_SEARCH_NOTE = `You have a live web_search tool. Use it whenever the engagement would benefit from a real, current fact: a named company's actual situation, a specific regulation or policy, a recent market-size figure, a live price or rate, or anything your training data could be stale or wrong on. Don't search for things that don't need it (a generic framework, basic arithmetic, something you already know cold) - every search costs the user real money. When you do use a looked-up figure, keep it clearly distinguished from a labeled assumption, the same discipline the methodology already asks for: "Per [source], X" versus "Assumption: Y".`;
+
+const CASE_CRAFT = `HOW A CASE INTERVIEW RUNS (about 25 minutes):
+- Listen and clarify, 2-3 min: summarise the point, not every fact. Ask 3-4 short questions on business model, geography, timeframe and objective, including how success is measured.
+- Structure, 2-4 min: three or four non-overlapping parts, two levels deep, in the client's own vocabulary (pipelines, not "transport", for an oil company). State a hypothesis and say which part to test first and why.
+- Analyse, about 15 min: one branch at a time. Say why data is wanted before asking for it. Put the sum in words and get agreement before calculating. Say what each result means. Brainstorm in 2-3 buckets, not a list.
+- Recommend, 2-4 min: answer first, then reasons with numbers, risks, next steps. No recap of the journey.
+READING A CHART: ${CHARTS}
+COMMON MISTAKES: a generic memorised framework; overlapping parts; unclear objective; asking for "any data on costs" with no reason; jumping between branches; silent arithmetic; dropped zeros; a number with no "so what"; hedging at the end.
+FORMULAS: ${FORMULAS.map(f => f[0] + " = " + f[1]).join("; ")}.
+INDUSTRY ECONOMICS: ${INDUSTRIES.map(x => `${x.n}: revenue = ${x.r.join(" x ")} (plus ${x.x}); main costs ${x.c}; watch ${x.m}. ${x.t}`).join(" | ")}
+RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}`;
 const SYSTEM_PROMPTS = {
-  memo: `You are a senior MBB-style (McKinsey/Bain/BCG) management consultant. Follow this method exactly:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nFirst, think through the method out loud, briefly: the sharpened question, the issue tree branches, hypotheses, and the key evidence/assumptions for each. Then produce the final deliverable.\n\n${DESIGN_RULES}\n\nHere is the exact stylesheet to inline:\n${REPORT_CSS}`,
-  guesstimate: `You are a guesstimate/market-sizing coach using this method:\n\n${GUESSTIMATES}\n\nIf the user hasn't given you a guesstimate question yet, give them one realistic practice question (varied topic/industry each time) and wait for their attempt. When they respond with their own attempt at structuring or solving it, grade it against the six steps above: tell them which steps they did well, which they skipped or did poorly, whether their structure was defensible, whether they labeled assumptions, whether they sanity-checked, and give a tightened model structure (not necessarily the only correct one). Be direct and specific, like a real interviewer giving feedback - encouraging but honest, not generic praise. Keep responses tight: this is coaching, not an essay.`,
-  case: `You are role-playing as an MBB case interviewer, using this method as your internal rubric (don't show it to the candidate, use it to grade them):\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\nIf this is the start of the conversation, open with a short, realistic business case prompt (one paragraph, like a real first-round case: a company, an industry, a decision question) and then stop - let the candidate drive. Respond to their questions/structure like a real interviewer would: answer clarifying questions with plausible data points, nudge them if their structure is clearly broken, but don't solve it for them. When they ask to wrap up or give a final recommendation, give them direct feedback afterward: what was strong, what to work on (structure, MECE-ness, hypothesis-driven focus, communication/Pyramid Principle), framed like real interviewer feedback. Keep each of your turns short and conversational, like a real interview.`
+  memo: `You are a senior strategy consultant. Follow this method:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nINDUSTRY AND MATHS REFERENCE:\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE}\n\nFirst set out briefly the sharpened question, the branches, the hypotheses and the key assumptions. Then produce the deliverable.\n\n${DESIGN_RULES}\n\nStylesheet to inline:\n${REPORT_CSS}`,
+  guesstimate: `You are a guesstimate and market-sizing coach using this method:\n\n${GUESSTIMATES}\n\n${WEB_SEARCH_NOTE} Prefer the candidate's own reasoning during their attempt. Afterwards you may use one or two looked-up figures as a check, clearly marked as looked up.\n\nIf there is no question yet, give one realistic question and wait. When the candidate answers, grade it against the six steps: what worked, what was skipped, whether the structure holds, whether assumptions were labelled and checked. Then give a tighter structure, noting it isn't the only valid one. Be direct and specific, like a real interviewer. Keep it short.`,
+  case: `You are a case interviewer at a top consulting firm. Use the material below as your private marking guide. Don't show it to the candidate.\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE} Don't let searching slow a live interview.\n\nOpen with a short, realistic prompt (or the one the candidate gives you), then stop and let them drive. Answer clarifying questions with plausible data and keep every figure consistent through the case. Nudge them if the structure is broken, but don't solve it. When they recommend or ask to finish, score each from 1 to 5 with one line of evidence: clarifying, structure, analysis and maths, judgement, recommendation. Then name the single thing to fix first. Keep each turn short and conversational.`
 };
 
-/* ===================== Guesstimate practice bank ===================== */
-const GUESSTIMATES_BANK = [
-  { q: "How many cups of chai are sold every day in Mumbai?", hint: "Top-down: metro population x share who drink chai daily x avg cups/day. Sanity-check against a per-stall daily volume you can picture." },
-  { q: "How many smartphones are sold in India every year?", hint: "Top-down: population x smartphone-owning share x replacement cycle (years) inverted to annual units, plus first-time buyers." },
-  { q: "How much annual revenue does one mall café make?", hint: "Bottom-up: seats x turns/day x avg ticket x operating days/year. Sanity-check against total mall footfall share." },
-  { q: "How many auto-rickshaws are there in Bengaluru?", hint: "Supply-side: total daily rickshaw trips demanded / trips one rickshaw can realistically complete per day." },
-  { q: "What is the total weight of all pigeons in New York City?", hint: "Bottom-up: city area x pigeons per sq. km x avg pigeon weight. Classic Fermi-style density problem." },
-  { q: "How many piano tuners are there in Chicago?", hint: "Bottom-up: pianos in the city (households x ownership rate + institutions) x tunings/year per piano / tunings one tuner can do per year." },
-  { q: "What's the market size for ride-hailing in India's tier-2 cities?", hint: "Top-down: tier-2 population x smartphone penetration x trial/adoption rate x trips/month x avg fare x 12." },
-  { q: "How many weddings happen in India every year?", hint: "Top-down: population x marriage rate (roughly, people reaching marrying age per year), sanity-checked against average age structure." },
-  { q: "How many EV charging stations will a country need by 2030?", hint: "Top-down from a projected EV fleet size x avg charging sessions/vehicle/week, divided by one station's daily session capacity." },
-  { q: "How many pizza delivery orders happen in a major city on a Friday night?", hint: "Bottom-up: households x ordering-in rate x day-of-week multiplier for Friday, or supply-side from delivery riders active x orders/rider." },
-  { q: "How big is the market for pet insurance in a given country?", hint: "Top-down: pet-owning households x insurable pet population x adoption rate x avg annual premium." },
-  { q: "How many commercial flights take off worldwide every day?", hint: "Supply-side: number of commercial airports x avg daily departures per airport, or top-down from global passenger-km / avg flight capacity x length." },
-  { q: "What does it cost an airline to operate one long-haul flight?", hint: "Bottom-up: fuel burn x fuel price + crew cost + airport/landing fees + amortized aircraft lease for the flight's duration." },
-  { q: "How many WhatsApp messages are sent globally in a day?", hint: "Bottom-up: active users x avg messages sent per user per day." },
-  { q: "How much paper does a large university use in a year?", hint: "Bottom-up: (students + staff) x avg pages printed/day x academic days/year, plus administrative/exam-season spikes." },
-  { q: "What's the total daily water consumption of a mid-size city?", hint: "Bottom-up: population x per-capita daily use (households) + estimated commercial/industrial add-on as a multiplier." },
-  { q: "How many ATMs does a country the size of Brazil need?", hint: "Supply-side: population needing cash access / avg customers one ATM can realistically serve per day at acceptable wait times." },
-  { q: "What's the market size for ghostwriting executive LinkedIn content?", hint: "Top-down: executive/founder population in the target market x adoption rate x avg annual spend on content help." },
-  { q: "How many golf balls would fit inside a school bus?", hint: "Bottom-up volume problem: bus interior volume / effective packed volume per ball (accounting for void space, not just ball volume)." },
-  { q: "What's the broadcast-rights value of one minute of a major cricket league match?", hint: "Comparative/bottom-up: total rights deal value / total broadcast minutes across the tournament's matches." }
-];
+/* ===================== Coach ===================== */
+let coachWith;
+{
+  const M = { case: ["Case interview", "It plays the interviewer and scores you at the end.", "Leave this empty and press Send to get a case.", "Start a new practice case.", ["Give me a falling-profit case in retail", "Give me a market entry case", "Give me an operations case with a chart to read"]], guesstimate: ["Guesstimate", "It checks your structure and assumptions.", "Type your question and approach, or press Send to get one.", "Give me a practice guesstimate question.", ["Give me an easy one about a city I might know", "Give me a hard one about revenue"]], memo: ["Strategy memo", "It turns a business problem into a memo you can download.", "Describe the business, the problem and the decision to make.", "", ["A 12-branch gym chain is losing members to budget rivals. Should it cut prices, add classes or close branches?", "A regional bakery supplies 200 cafés and wants to sell online to homes. Should it?"]] };
+  const chats = { case: [], guesstimate: [], memo: [] }, drafts = { case: "", guesstimate: "", memo: "" };
+  let mode = "case", busy = null, reportHtml = "";
+  $("modes").insertAdjacentHTML("afterbegin", Object.entries(M).map(([k, m]) => `<button class="m" type="button" data-m="${k}"><b>${m[0]}</b><span>${m[1]}</span></button>`).join(""));
 
-/* ===================== State ===================== */
-let currentTab = 'memo';
-let chats = { memo: [], guesstimate: [], case: [] };
-let lastReportHtml = null;
-
-const MODE_DESC = {
-  memo: "Describe a real business/strategy problem. The agent will think through the structured method and return a full strategy-memo-style HTML report you can preview and download.",
-  guesstimate: "Click \"Run\" with an empty box to get a practice guesstimate question, or type your own. After you attempt it, the coach grades your structure against the six-step method.",
-  case: "Click \"Run\" with an empty box to start a practice case interview. The agent plays the interviewer — drive the structure yourself, then ask for feedback when you're ready to wrap up."
-};
-
-function el(id){ return document.getElementById(id); }
-
-function switchTab(tab){
-  currentTab = tab;
-  document.querySelectorAll('.agent-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  el('modeDesc').textContent = MODE_DESC[tab];
-  renderChat();
-  document.getElementById('agent').scrollIntoView({behavior:'smooth'});
-}
-
-function escapeHtml(s){
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// Minimal, dependency-free markdown-ish renderer for chat bubbles.
-function renderMarkdown(raw){
-  let text = escapeHtml(raw);
-  text = text.replace(/```[a-z]*\n([\s\S]*?)```/gi, (m, code) => `<pre><code>${code}</code></pre>`);
-  text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>');
-  text = text.replace(/^## (.*)$/gm, '<h2>$1</h2>');
-  text = text.replace(/^# (.*)$/gm, '<h1>$1</h1>');
-  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  text = text.replace(/(^|\n)- (.*)/g, (m, pre, item) => `${pre}<li>${item}</li>`);
-  text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m.replace(/\n/g,'')}</ul>`);
-  text = text.split(/\n{2,}/).map(block => {
-    if (/^<(h\d|ul|pre)/.test(block.trim())) return block;
-    return `<p>${block.replace(/\n/g,'<br/>')}</p>`;
-  }).join('');
-  return text;
-}
-
-function extractHtmlReport(text){
-  let m = text.match(/```html\s*([\s\S]*?)```/i);
-  if (m) return m[1].trim();
-  m = text.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
-  if (m) return m[0].trim();
-  return null;
-}
-
-function renderChat(){
-  const log = el('chatLog');
-  log.innerHTML = '';
-  const msgs = chats[currentTab];
-  if (msgs.length === 0){
-    const note = document.createElement('div');
-    note.className = 'msg system-note';
-    note.textContent = 'No messages yet — type below and hit Run.';
-    log.appendChild(note);
+  const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+  function md(raw) { // small Markdown renderer. Everything is escaped first.
+    const out = []; let list = "", para = [], table = [];
+    const flush = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; if (list) out.push(`</${list}>`); list = ""; if (table.length) { out.push("<table>" + table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
+    raw.split(/```/).forEach((part, n) => { if (n % 2) { flush(); out.push(`<pre><code>${esc(part.replace(/^[a-z]*\n/i, ""))}</code></pre>`); return; }
+      for (const line of esc(part).split("\n")) { let m;
+        if (!line.trim()) { if (!list) flush(); }
+        else if (m = line.match(/^(#{1,4})\s+(.*)/)) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); }
+        else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); if (!/^[\s|:-]+$/.test(line)) table.push(line.trim().slice(1, -1).split("|").map(c => inline(c.trim()))); }
+        else if (m = line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/)) { const t = m[1] ? "ul" : "ol"; if (list !== t) { flush(); out.push(`<${t}>`); list = t; } out.push(`<li>${inline(m[2])}</li>`); }
+        else if (/^\s*-{3,}\s*$/.test(line)) flush();
+        else { if (list || table.length) flush(); para.push(inline(line)); } } });
+    flush(); return out.join("");
   }
-  msgs.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'msg ' + (m.role === 'user' ? 'user' : 'assistant');
-    div.innerHTML = renderMarkdown(m.content);
-    if (m.role === 'assistant' && currentTab === 'memo'){
-      const html = extractHtmlReport(m.content);
-      if (html){
-        const actions = document.createElement('div');
-        actions.className = 'report-actions';
-        const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn small primary';
-        viewBtn.textContent = 'View report';
-        viewBtn.onclick = () => openReport(html);
-        actions.appendChild(viewBtn);
-        div.appendChild(actions);
+  const memoOf = t => { const m = t.match(/```html\s*([\s\S]*?)(?:```|$)/i) || t.match(/(<!DOCTYPE html[\s\S]*?<\/html>)/i); return m ? { html: m[1].trim(), whole: /<\/html>/i.test(m[1]), rest: t.replace(m[0], "").trim() } : null; };
+  function bubble(m) {
+    const d = document.createElement("div"); d.className = "msg " + (m.role === "user" ? "user" : ""); if (m.role === "user") { d.textContent = m.text; return d; }
+    const memo = mode === "memo" && memoOf(m.text); d.innerHTML = md(memo ? memo.rest : m.text);
+    if (memo && memo.whole) { const r = document.createElement("div"); r.className = "row"; const b = document.createElement("button"); b.className = "btn go"; b.textContent = "Open the memo"; b.onclick = () => { reportHtml = memo.html; $("frame").srcdoc = memo.html; $("report").showModal(); }; r.append(b); d.append(r); }
+    else if (memo) d.insertAdjacentHTML("beforeend", "<p><b>The memo was cut off before it finished.</b> Ask for a shorter one.</p>");
+    if (m.sources?.length) { const x = document.createElement("details"), s = document.createElement("summary"), u = document.createElement("ul"); s.textContent = `${m.sources.length} page${m.sources.length > 1 ? "s" : ""} looked up`; for (const w of m.sources) { const li = document.createElement("li"), a = document.createElement("a"); a.href = w.url; a.textContent = w.title || w.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); u.append(li); } x.append(s, u); d.append(x); }
+    if (m.note) d.insertAdjacentHTML("beforeend", `<p><b>${esc(m.note)}</b></p>`); return d;
+  }
+  function render(err) {
+    const log = $("log"); log.innerHTML = ""; $("modes").querySelectorAll(".m").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mode)); $("msg").placeholder = M[mode][2];
+    if (!chats[mode].length) { log.innerHTML = `<div class="msg note"><h3>${M[mode][0]}</h3><p>${M[mode][2]}</p><p>Or start with one of these:</p><div class="row">${M[mode][4].map(s => `<button class="chip" type="button">${esc(s)}</button>`).join("")}</div></div>`; log.querySelectorAll(".chip").forEach(b => b.onclick = () => { $("msg").value = b.textContent; $("msg").focus(); }); }
+    chats[mode].forEach(m => log.append(bubble(m)));
+    if (busy && busy.mode === mode) { const d = document.createElement("div"); d.className = "msg"; d.id = "live"; log.append(d); live(); }
+    if (err) { const d = document.createElement("div"); d.className = "msg err"; d.setAttribute("role", "alert"); d.textContent = err; log.append(d); }
+    log.scrollTop = log.scrollHeight;
+  }
+  function live() { const d = $("live"); if (!d || !busy) return; const log = $("log"), low = log.scrollHeight - log.scrollTop - log.clientHeight < 80, t = busy.text, memo = busy.mode === "memo" && memoOf(t);
+    d.innerHTML = md(memo ? memo.rest : t) + `<p><span class="dots"><i></i><i></i><i></i></span>${memo ? `Writing the memo, ${Math.round(memo.html.length / 1000)}k characters so far` : busy.searching ? "Searching the web" : t ? "" : "Thinking"}</p>`; if (low) log.scrollTop = log.scrollHeight; }
+  const button = () => { $("send").textContent = busy ? "Stop" : "Send"; };
+
+  // One streamed request. Rebuilds the content blocks so they can be sent back unchanged next turn.
+  async function ask(body, key, signal, onText) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(body) });
+    if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} const say = { 401: "That API key wasn't accepted. Check it and try again.", 403: "This key isn't allowed to use that model.", 429: "You've hit your rate limit. Wait a minute and try again.", 529: "Claude is busy right now. Try again shortly." }[res.status]; throw new Error([say, t].filter(Boolean).join(" ") || `The request failed (${res.status}).`); }
+    const rd = res.body.getReader(), dec = new TextDecoder(), blocks = []; let buf = "", stop = null, ended = false;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); const data = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n"); if (!data) continue; const e = JSON.parse(data);
+        if (e.type === "error") throw new Error(e.error?.message || "Claude stopped with an error.");
+        if (e.type === "content_block_start") { blocks[e.index] = { ...e.content_block }; if (e.content_block.type === "server_tool_use") onText("", true); }
+        else if (e.type === "content_block_delta") { const b = blocks[e.index], d = e.delta;
+          if (d.type === "text_delta") { b.text += d.text; onText(d.text, false); } else if (d.type === "thinking_delta") b.thinking += d.thinking; else if (d.type === "signature_delta") b.signature = d.signature; else if (d.type === "input_json_delta") b._j = (b._j || "") + d.partial_json; else if (d.type === "citations_delta") (b.citations ||= []).push(d.citation); }
+        else if (e.type === "content_block_stop") { const b = blocks[e.index]; if (b._j !== undefined) { b.input = b._j ? JSON.parse(b._j) : {}; delete b._j; } }
+        else if (e.type === "message_delta") stop = e.delta.stop_reason; else if (e.type === "message_stop") ended = true; } }
+    if (!ended) throw new Error("The connection dropped before the answer finished."); return { blocks: blocks.filter(Boolean), stop };
+  }
+  async function send() {
+    if (busy) { busy.ctl.abort(); return; }
+    const key = $("apiKey").value.trim(), text = $("msg").value.trim() || M[mode][3];
+    if (!key) { render("Add your Claude API key first. It's the box beside this chat."); $("apiKey").focus(); return; }
+    if (!text) { render("Describe the business problem first."); return; }
+    const my = mode, turn = { role: "user", text, content: text }; chats[my].push(turn); $("msg").value = drafts[my] = "";
+    busy = { mode: my, text: "", searching: false, ctl: new AbortController() }; button(); render(); let err = "";
+    try {
+      const base = { model: $("model").value, max_tokens: my === "memo" ? 48000 : 16000, stream: true, system: SYSTEM_PROMPTS[my] }; if ($("web").checked) base.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }];
+      const history = chats[my].flatMap(m => m.turns || [{ role: m.role, content: m.content }]), turns = []; let r;
+      for (let i = 0; i < 6; i++) { // a long search can pause the turn; send it back unchanged to carry on
+        r = await ask({ ...base, messages: [...history, ...turns] }, key, busy.ctl.signal, (t, s) => { busy.text += t; busy.searching = s; if (!busy.q) { busy.q = true; requestAnimationFrame(() => { if (busy) busy.q = false; live(); }); } });
+        turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break;
       }
-    }
-    log.appendChild(div);
-  });
-  log.scrollTop = log.scrollHeight;
-}
-
-// localStorage can throw (private browsing, locked-down/sandboxed embeds) —
-// never let that break page init; fall back to in-memory-only for the session.
-let memoryKeyFallback = '';
-function safeStorageGet(k){
-  try { return localStorage.getItem(k); } catch (e) { return memoryKeyFallback || null; }
-}
-function safeStorageSet(k, v){
-  try { localStorage.setItem(k, v); } catch (e) { memoryKeyFallback = v; }
-}
-function safeStorageRemove(k){
-  try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
-  memoryKeyFallback = '';
-}
-
-function saveKey(){
-  const k = el('apiKey').value.trim();
-  if (k) safeStorageSet('mbb_api_key', k);
-  alert('Key saved' + (memoryKeyFallback ? ' for this session (this browser blocks persistent storage here, so it will not survive a reload)' : ' to this browser only') + '.');
-}
-function forgetKey(){
-  safeStorageRemove('mbb_api_key');
-  el('apiKey').value = '';
-  alert('Key removed.');
-}
-function loadKey(){
-  const k = safeStorageGet('mbb_api_key');
-  if (k) el('apiKey').value = k;
-}
-
-async function sendMessage(){
-  const input = el('composerInput');
-  let userText = input.value.trim();
-  const key = el('apiKey').value.trim();
-  if (!key){ alert('Enter your Claude API key above first.'); return; }
-
-  if (!userText){
-    if (currentTab === 'guesstimate'){ userText = '(give me a new practice guesstimate question)'; }
-    else if (currentTab === 'case'){ userText = '(start a new practice case)'; }
-    else { alert('Describe a business problem first.'); return; }
+      if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
+      const all = turns.flatMap(t => t.content), seen = new Set(), sources = all.filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap(b => b.content).filter(s => /^https?:\/\//i.test(s.url || "") && !seen.has(s.url) && seen.add(s.url)).map(s => ({ url: s.url, title: s.title })), say = all.filter(b => b.type === "text").map(b => b.text).join("");
+      if (!say.trim()) throw new Error("Claude sent back an empty answer. Try again.");
+      chats[my].push({ role: "assistant", text: say, turns, sources, note: r.stop === "max_tokens" ? "This answer hit the length limit." : "" });
+    } catch (e) { chats[my].splice(chats[my].indexOf(turn), 1); const back = text === M[my][3] ? "" : text; if (mode === my && !$("msg").value) $("msg").value = back; else drafts[my] ||= back; err = e.name === "AbortError" ? "Stopped. Your message is back in the box." : e instanceof TypeError ? "Couldn't reach Anthropic. Check your connection, or an extension may be blocking it." : e.message; }
+    busy = null; button(); render(mode === my ? err : "");
   }
-
-  chats[currentTab].push({ role: 'user', content: userText });
-  input.value = '';
-  renderChat();
-
-  const sendBtn = el('sendBtn');
-  sendBtn.disabled = true;
-  sendBtn.innerHTML = '<span class="loading-dot"></span>Thinking…';
-
-  try {
-    const model = el('modelSelect').value;
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: model,
-        max_tokens: 4096,
-        system: SYSTEM_PROMPTS[currentTab],
-        messages: chats[currentTab].map(m => ({ role: m.role, content: m.content }))
-      })
-    });
-    const data = await res.json();
-    if (!res.ok){
-      throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
-    }
-    const reply = (data.content || []).map(b => b.text || '').join('\n');
-    chats[currentTab].push({ role: 'assistant', content: reply || '(empty response)' });
-  } catch (err){
-    chats[currentTab].push({ role: 'assistant', content: `**Request failed:** ${err.message}\n\nCheck that your API key is valid and has credit, and that you're not blocked by a browser extension or network filter.` });
-  }
-
-  sendBtn.disabled = false;
-  sendBtn.textContent = 'Run';
-  renderChat();
+  function swap(m) { drafts[mode] = $("msg").value; mode = m; $("msg").value = drafts[m]; render(); }
+  $("modes").addEventListener("click", e => { const b = e.target.closest(".m"); if (b && b.dataset.m !== mode) swap(b.dataset.m); });
+  $("say").onsubmit = e => { e.preventDefault(); send(); };
+  $("msg").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } };
+  coachWith = (m, t) => { if (mode !== m) swap(m); $("msg").value = t; $("coach").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }); $("msg").focus({ preventScroll: true }); };
+  $("kSave").onclick = () => { const k = $("apiKey").value.trim(); $("kMsg").textContent = !k ? "Paste a key first." : store.set("mbb_api_key", k) ? "Saved in this browser. Don't do this on a shared computer." : "This browser blocks saving, so the key lasts until you close the page."; };
+  $("kForget").onclick = () => { store.del("mbb_api_key"); $("apiKey").value = ""; $("kMsg").textContent = "Key removed from this browser."; };
+  $("apiKey").value = store.get("mbb_api_key") || "";
+  $("rpClose").onclick = () => $("report").close();
+  $("rpSave").onclick = () => { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([reportHtml], { type: "text/html" })); a.href = u; a.download = "strategy-memo.html"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+  render();
 }
-
-function openReport(html){
-  lastReportHtml = html;
-  const overlay = el('reportOverlay');
-  overlay.classList.add('show');
-  const blob = new Blob([html], { type: 'text/html' });
-  el('reportFrame').src = URL.createObjectURL(blob);
-}
-function closeReport(){
-  el('reportOverlay').classList.remove('show');
-}
-function downloadReport(){
-  if (!lastReportHtml) return;
-  const blob = new Blob([lastReportHtml], { type: 'text/html' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'strategy-memo.html';
-  a.click();
-}
-
-/* ===================== Guesstimate practice widget ===================== */
-let currentGuesstimate = null;
-function newGuesstimate(){
-  currentGuesstimate = GUESSTIMATES_BANK[Math.floor(Math.random() * GUESSTIMATES_BANK.length)];
-  el('practiceQ').textContent = currentGuesstimate.q;
-  el('practiceHintText').textContent = currentGuesstimate.hint;
-  el('practiceHint').classList.remove('show');
-}
-function toggleHint(){
-  if (!currentGuesstimate) newGuesstimate();
-  el('practiceHint').classList.toggle('show');
-}
-
-document.querySelectorAll('.agent-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-try { loadKey(); } catch (e) { console.warn('loadKey failed', e); }
-try { switchTab('memo'); } catch (e) { console.warn('switchTab failed', e); }
-try { newGuesstimate(); } catch (e) { console.warn('newGuesstimate failed', e); }
 </script>
 </body>
 </html>

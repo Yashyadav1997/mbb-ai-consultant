@@ -1,0 +1,29 @@
+# Design notes
+
+The daily update reads this before changing how the page looks, and adds what it learns at the bottom.
+
+## What this page is
+A legal pad on an interviewer's desk. Yellow paper, blue ink, a red margin line and black type. Every change should look like it belongs there.
+
+## Fixed points
+- Colours: pad `#ffe680`, ink `#191b28`, pen blue `#1f3fbf`, margin red `#cf2e36`, white, grey `#eef0f5`. Shades may be tuned. Don't add a new hue.
+- One system font family. No downloads from other sites.
+- Red means the answer, a problem or the current place. Blue means movement and links. Yellow marks the one thing to remember.
+- No gradients, glows, glass panels, emoji, decorative numbering, small all-caps labels, or cards inside cards.
+
+## Motion
+- Motion must explain something: what moved, what caused what, or where to look. If it only decorates, leave it out.
+- 200 to 600 ms, easing out. One thing moves first and the rest follow 40 to 90 ms apart.
+- Animate `transform`, `opacity` and stroke offset. Animating size or position makes phones stutter.
+- Nothing loops off screen. Nothing blocks reading or clicking.
+- With reduced motion on, everything shows its finished state at once.
+
+## Copy
+- Plain, short, specific. Say what happened and why it matters.
+- No slogans, em dashes, or words nobody says aloud.
+
+## Learned
+Newest first. One line each: date, what was learned, the source, and whether it was used.
+
+- 2026-12-22. Measure where boxes will end up, not where they are mid-animation, or the connecting lines miss them. Found in testing. Used in the issue tree.
+- 2026-12-22. Tabs in a scrolling row must not shrink, or the words overlap on phones. Found in testing. Used in Method and Industries.
