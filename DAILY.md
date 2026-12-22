@@ -28,6 +28,9 @@ Each item: `t` headline, `w` what happened, `so` what a consultant should take f
 
 **Facts**
 - Open the source and read it. Never write from a search summary or from memory.
+- Open news pages with WebFetch or the web-fetch agent, not the browser. In the browser every new site waits for the owner's approval, and nobody is there to give it. Keep the browser for YouTube and for looking at this page.
+- If a page refuses to open, find the same story at another source from the list below. If there isn't one, drop the story.
+- The headline and every comparison ("record", "busiest", "more than expected") need the source behind them too, not just the numbers.
 - Prefer the company's own results, filings or press release, then central banks and regulators, then established newsrooms. No blogs, AI-written roundups or stock tips.
 - Every number must be on the page you link to. If sources disagree or you can't open one, drop the story.
 - Say which profit it is: operating, net or per share.
