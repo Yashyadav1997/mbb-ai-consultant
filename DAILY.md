@@ -51,13 +51,18 @@ Each day, add one lesson from a coach or a university, and one case from an Indi
 Name the school that made the video. Most NPTEL lectures come from the IITs, so don't call one an IIM Bangalore lecture unless it is. Prefer videos under 30 minutes. If a video is longer, still read all of it.
 Pick a video that teaches a skill: solving a case, structuring, maths, estimating, recommending, or how an industry works. Skip adverts, salary talk, firm rankings and CV tips. Never reuse a video that's already in `src/lessons.json` or `archive/lessons.json`.
 
-**Read.** This is free and needs no connector:
+**Read.** Find the video in the browser, then get its transcript the quickest way that works:
 1. In the built-in browser, open your own tab at `https://www.youtube.com/<channel>/videos`, choose a video and go to its page.
-2. Run the two parts of `tools/read-video.js` with the browser's JavaScript tool, as the notes in the file say. It opens the video's own transcript and returns the text.
-3. If `n` is 0, or the text is mostly "[Music]", there's no usable transcript. Try another video, three in all, then skip it for the day.
+2. Note the title, channel and date from the page, then read the transcript. Try these in order:
+   - **Firecrawl** (about a second, 5 credits a video): `alexandria_library_read` with provider `youtube-com`, capability `videos/video_transcript`, options `video_id` and `text_only: true`. Four videos a day at most. It says `speech_content: "low"` when a video is mostly music.
+   - **TubeAlfred**, if the owner has added it (1 credit a video, 50 free a month).
+   - **The browser** (free, up to a minute): run the two parts of `tools/read-video.js` with the JavaScript tool, as the notes in the file say.
+
+   If a tool is missing, out of credits or asks for payment, go to the next one. Never buy credits, start a trial or change a plan.
+3. If the text is empty or mostly "[Music]", there's no usable transcript. Try another video, three in all, then skip it for the day.
 4. Read the whole transcript before writing. Close your tab when you're done.
 
-Only open pages and transcripts. Don't like, comment, subscribe, sign in or change anything on the account. Don't save transcripts in the project. Don't use a paid or credit-based tool for this.
+Only open pages and transcripts. Don't like, comment, subscribe, sign in or change anything on the account. Don't save transcripts in the project.
 
 **Write.** Each lesson has:
 
