@@ -42,7 +42,7 @@ lessons.forEach((n, i) => { const w = `Lesson ${i + 1}`; for (const [f, m] of [[
 /* ---------- page ---------- */
 const chrome = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => p && existsSync(p));
 if (!chrome) bad("Chrome not found. Set CHROME to its path."); else {
-  const files = { "/": ["text/html", html], "/page.js": ["text/javascript", read("tests/page.js")], "/coach.js": ["text/javascript", read("tests/coach.js")], "/look.js": ["text/javascript", read("tests/look.js")] };
+  const files = { "/": ["text/html", html], "/page.js": ["text/javascript", read("tests/page.js")], "/coach.js": ["text/javascript", read("tests/coach.js")], "/partner.js": ["text/javascript", read("tests/partner.js")], "/look.js": ["text/javascript", read("tests/look.js")] };
   const server = createServer((q, r) => { const f = files[q.url.split("?")[0]]; r.writeHead(f ? 200 : 404, { "content-type": (f?.[0] || "text/plain") + ";charset=utf-8" }); r.end(f?.[1] || ""); }); await new Promise(r => server.listen(0, "127.0.0.1", r));
   const origin = `http://127.0.0.1:${server.address().port}`, dir = mkdtempSync(join(tmpdir(), "mbb-check-")), p = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + dir, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   try {
@@ -61,8 +61,8 @@ if (!chrome) bad("Chrome not found. Set CHROME to its path."); else {
       for (const [file, v] of scripts) { const out = await js(`(async()=>{document.documentElement.style.scrollBehavior="auto";await new Promise((r,j)=>{const s=document.createElement("script");s.src="/${file}.js";s.onload=r;s.onerror=j;document.head.append(s)});return await window.${v}})()`); console.log(`${name}, ${file}: ${out.at(-1)}`); out.slice(0, -1).forEach(f => bad(`${name}, ${f}`)); }
       [...new Set(seen)].forEach(x => bad(`${name}: ${x}`)); await send("Target.closeTarget", { targetId });
     }
-    const page = [["look", "T0"], ["page", "T1"]], coach = [["coach", "T2"]]; // each run has its own tab, so they go side by side
-    for (const r of await Promise.allSettled([run("desktop", 1280, 820, false, page), run("desktop", 1280, 820, false, coach, false), run("phone", 375, 812, false, page), run("phone", 375, 812, false, coach, false), run("tablet", 768, 1024, false, page), run("reduced-motion", 1280, 820, true, [["look", "T0"]])])) if (r.status === "rejected") bad(r.reason.message);
+    const page = [["look", "T0"], ["page", "T1"]], coach = [["coach", "T2"]], partner = [["partner", "T3"]]; // each run has its own tab, so they go side by side
+    for (const r of await Promise.allSettled([run("desktop", 1280, 820, false, page), run("desktop", 1280, 820, false, coach, false), run("desktop", 1280, 820, false, partner, false), run("phone", 375, 812, false, partner, false), run("phone", 375, 812, false, page), run("phone", 375, 812, false, coach, false), run("tablet", 768, 1024, false, page), run("reduced-motion", 1280, 820, true, [["look", "T0"]])])) if (r.status === "rejected") bad(r.reason.message);
     ws.close();
   } catch (e) { bad(e.message); } finally { p.kill(); server.close(); await wait(400); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 }

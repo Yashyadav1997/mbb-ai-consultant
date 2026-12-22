@@ -15,7 +15,7 @@ export function build() {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MBB AI Consultant</title>
-<meta name="description" content="Practise consulting cases in your browser: a sourced daily business briefing, interactive issue trees, simulators, guesstimates, maths drills, a case bank and an AI coach that uses your own Claude API key.">
+<meta name="description" content="Work on a real business problem with a live AI partner, by voice or text, then practise consulting cases: a sourced daily business briefing, interactive issue trees, simulators, guesstimates, maths drills, a case bank and an AI coach. The AI uses your own Claude API key.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ffe680'/%3E%3Cpath d='M7 16h7M14 16l8-8M14 16h9M14 16l8 8' stroke='%231f3fbf' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
 ${read("src/style.css")}</style>

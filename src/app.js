@@ -104,7 +104,7 @@ function slider(box, list, onInput) { // [key,label,value,min,max,step,format]
   $("treeClear").onclick = () => { stop(); story = false; marks = marks.map(() => ""); paint(); };
   $("treePlay").onclick = () => timers.length ? stop() : play(250);
   chips($("treeTabs"), Object.entries(TREES).map(([k, t]) => [k, t.tab]), key, k => { stop(); story = false; key = k; build(); });
-  build(); play(1700);
+  build(); if (calm.matches) play(0); else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); if (!timers.length && marks.every(m => !m)) play(700); } }, { threshold: .4 }).observe(box);
   const size = new ResizeObserver(() => wires(false)); size.observe(box);
 }
 
@@ -384,10 +384,53 @@ INDUSTRY ECONOMICS: ${INDUSTRIES.map(x => `${x.n}: revenue = ${x.r.join(" x ")} 
 RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}
 WHAT EXPERIENCED COACHES TEACH (use it when you give feedback): ${LESSON.map(n => `${n.t}: ${n.w}`).join(" | ")}`;
 const SYSTEM_PROMPTS = {
+  partner: `${PARTNER}\n\nYOUR PRIVATE TOOLKIT (use it, never recite it):\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${CASE_CRAFT}\n\n${PAD_RULES}`,
   memo: `You are a senior strategy consultant. Follow this method:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nINDUSTRY AND MATHS REFERENCE:\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE}\n\nFirst set out briefly the sharpened question, the branches, the hypotheses and the key assumptions. Then produce the deliverable.\n\n${DESIGN_RULES}\n\nStylesheet to inline:\n${REPORT_CSS}`,
   guesstimate: `You are a guesstimate and market-sizing coach using this method:\n\n${GUESSTIMATES}\n\n${WEB_SEARCH_NOTE} Prefer the candidate's own reasoning during their attempt. Afterwards you may use one or two looked-up figures as a check, clearly marked as looked up.\n\nIf there is no question yet, give one realistic question and wait. When the candidate answers, grade it against the six steps: what worked, what was skipped, whether the structure holds, whether assumptions were labelled and checked. Then give a tighter structure, noting it isn't the only valid one. Be direct and specific, like a real interviewer. Keep it short.`,
   case: `You are a case interviewer at a top consulting firm. Use the material below as your private marking guide. Don't show it to the candidate.\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE} Don't let searching slow a live interview.\n\nOpen with a short, realistic prompt (or the one the candidate gives you), then stop and let them drive. Answer clarifying questions with plausible data and keep every figure consistent through the case. Nudge them if the structure is broken, but don't solve it. When they recommend or ask to finish, score each from 1 to 5 with one line of evidence: clarifying, structure, analysis and maths, judgement, recommendation. Then name the single thing to fix first. Keep each turn short and conversational.`
 };
+
+/* ===================== Talking to Claude ===================== */
+const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+function md(raw) { // small Markdown renderer. Everything is escaped first.
+  const out = []; let list = "", para = [], table = [];
+  const flush = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; if (list) out.push(`</${list}>`); list = ""; if (table.length) { out.push("<table>" + table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
+  raw.split(/```/).forEach((part, n) => { if (n % 2) { flush(); out.push(`<pre><code>${esc(part.replace(/^[a-z]*\n/i, ""))}</code></pre>`); return; }
+    for (const line of esc(part).split("\n")) { let m;
+      if (!line.trim()) { if (!list) flush(); }
+      else if (m = line.match(/^(#{1,4})\s+(.*)/)) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); }
+      else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); if (!/^[\s|:-]+$/.test(line)) table.push(line.trim().slice(1, -1).split("|").map(c => inline(c.trim()))); }
+      else if (m = line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/)) { const t = m[1] ? "ul" : "ol"; if (list !== t) { flush(); out.push(`<${t}>`); list = t; } out.push(`<li>${inline(m[2])}</li>`); }
+      else if (/^\s*-{3,}\s*$/.test(line)) flush();
+      else { if (list || table.length) flush(); para.push(inline(line)); } } });
+  flush(); return out.join("");
+}
+// One streamed request. Rebuilds the content blocks so they can be sent back unchanged next turn.
+async function ask(body, key, signal, onText, beta) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", ...(beta && { "anthropic-beta": beta }) }, body: JSON.stringify(body) });
+  if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} const say = { 401: "That API key wasn't accepted. Check it and try again.", 403: "This key isn't allowed to use that model.", 429: "You've hit your rate limit. Wait a minute and try again.", 529: "Claude is busy right now. Try again shortly." }[res.status]; throw new Error([say, t].filter(Boolean).join(" ") || `The request failed (${res.status}).`); }
+  const rd = res.body.getReader(), dec = new TextDecoder(), blocks = []; let buf = "", stop = null, ended = false;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); const data = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n"); if (!data) continue; const e = JSON.parse(data);
+      if (e.type === "error") throw new Error(e.error?.message || "Claude stopped with an error.");
+      if (e.type === "content_block_start") { blocks[e.index] = { ...e.content_block }; if (e.content_block.type === "server_tool_use") onText("", true); }
+      else if (e.type === "content_block_delta") { const b = blocks[e.index], d = e.delta;
+        if (d.type === "text_delta") { b.text += d.text; onText(d.text, false); } else if (d.type === "thinking_delta") b.thinking += d.thinking; else if (d.type === "signature_delta") b.signature = d.signature; else if (d.type === "input_json_delta") b._j = (b._j || "") + d.partial_json; else if (d.type === "citations_delta") (b.citations ||= []).push(d.citation); }
+      else if (e.type === "content_block_stop") { const b = blocks[e.index]; if (b._j !== undefined) { b.input = b._j ? JSON.parse(b._j) : {}; delete b._j; } }
+      else if (e.type === "message_delta") stop = e.delta.stop_reason; else if (e.type === "message_stop") ended = true; } }
+  if (!ended) throw new Error("The connection dropped before the answer finished."); return { blocks: blocks.filter(Boolean), stop };
+}
+// One full answer. A long search can pause the turn, so it's sent back unchanged to carry on.
+async function talk(base, history, key, signal, onText, beta) {
+  const turns = []; let r;
+  for (let i = 0; i < 6; i++) { r = await ask({ ...base, messages: [...history, ...turns] }, key, signal, onText, beta); turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break; }
+  if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
+  const all = turns.flatMap(t => t.content), seen = new Set(), sources = all.filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap(b => b.content).filter(s => /^https?:\/\//i.test(s.url || "") && !seen.has(s.url) && seen.add(s.url)).map(s => ({ url: s.url, title: s.title })), text = all.filter(b => b.type === "text").map(b => b.text).join("");
+  if (!text.trim()) throw new Error("Claude sent back an empty answer. Try again.");
+  return { role: "assistant", text, turns, sources, note: r.stop === "max_tokens" ? "This answer hit the length limit." : "" };
+}
+const whyFailed = e => e.name === "AbortError" ? "Stopped. Your message is back in the box." : e instanceof TypeError ? "Couldn't reach Anthropic. Check your connection, or an extension may be blocking it." : e.message;
+function lookedUp(sources) { const x = document.createElement("details"), s = document.createElement("summary"), u = document.createElement("ul"); s.textContent = `${sources.length} page${sources.length > 1 ? "s" : ""} looked up`; for (const w of sources) { const li = document.createElement("li"), a = document.createElement("a"); a.href = w.url; a.textContent = w.title || w.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); u.append(li); } x.append(s, u); return x; }
 
 /* ===================== Coach ===================== */
 let coachWith;
@@ -397,27 +440,13 @@ let coachWith;
   let mode = "case", busy = null, reportHtml = "";
   $("modes").insertAdjacentHTML("afterbegin", Object.entries(M).map(([k, m]) => `<button class="m" type="button" data-m="${k}"><b>${m[0]}</b><span>${m[1]}</span></button>`).join(""));
 
-  const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
-  function md(raw) { // small Markdown renderer. Everything is escaped first.
-    const out = []; let list = "", para = [], table = [];
-    const flush = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; if (list) out.push(`</${list}>`); list = ""; if (table.length) { out.push("<table>" + table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
-    raw.split(/```/).forEach((part, n) => { if (n % 2) { flush(); out.push(`<pre><code>${esc(part.replace(/^[a-z]*\n/i, ""))}</code></pre>`); return; }
-      for (const line of esc(part).split("\n")) { let m;
-        if (!line.trim()) { if (!list) flush(); }
-        else if (m = line.match(/^(#{1,4})\s+(.*)/)) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); }
-        else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); if (!/^[\s|:-]+$/.test(line)) table.push(line.trim().slice(1, -1).split("|").map(c => inline(c.trim()))); }
-        else if (m = line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/)) { const t = m[1] ? "ul" : "ol"; if (list !== t) { flush(); out.push(`<${t}>`); list = t; } out.push(`<li>${inline(m[2])}</li>`); }
-        else if (/^\s*-{3,}\s*$/.test(line)) flush();
-        else { if (list || table.length) flush(); para.push(inline(line)); } } });
-    flush(); return out.join("");
-  }
   const memoOf = t => { const m = t.match(/```html\s*([\s\S]*?)(?:```|$)/i) || t.match(/(<!DOCTYPE html[\s\S]*?<\/html>)/i); return m ? { html: m[1].trim(), whole: /<\/html>/i.test(m[1]), rest: t.replace(m[0], "").trim() } : null; };
   function bubble(m) {
     const d = document.createElement("div"); d.className = "msg " + (m.role === "user" ? "user" : ""); if (m.role === "user") { d.textContent = m.text; return d; }
     const memo = mode === "memo" && memoOf(m.text); d.innerHTML = md(memo ? memo.rest : m.text);
     if (memo && memo.whole) { const r = document.createElement("div"); r.className = "row"; const b = document.createElement("button"); b.className = "btn go"; b.textContent = "Open the memo"; b.onclick = () => { reportHtml = memo.html; $("frame").srcdoc = memo.html; $("report").showModal(); }; r.append(b); d.append(r); }
     else if (memo) d.insertAdjacentHTML("beforeend", "<p><b>The memo was cut off before it finished.</b> Ask for a shorter one.</p>");
-    if (m.sources?.length) { const x = document.createElement("details"), s = document.createElement("summary"), u = document.createElement("ul"); s.textContent = `${m.sources.length} page${m.sources.length > 1 ? "s" : ""} looked up`; for (const w of m.sources) { const li = document.createElement("li"), a = document.createElement("a"); a.href = w.url; a.textContent = w.title || w.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); u.append(li); } x.append(s, u); d.append(x); }
+    if (m.sources?.length) d.append(lookedUp(m.sources));
     if (m.note) d.insertAdjacentHTML("beforeend", `<p><b>${esc(m.note)}</b></p>`); return d;
   }
   function render(err) {
@@ -432,21 +461,6 @@ let coachWith;
     d.innerHTML = md(memo ? memo.rest : t) + `<p><span class="dots"><i></i><i></i><i></i></span>${memo ? `Writing the memo, ${Math.round(memo.html.length / 1000)}k characters so far` : busy.searching ? "Searching the web" : t ? "" : "Thinking"}</p>`; if (low) log.scrollTop = log.scrollHeight; }
   const button = () => { $("send").textContent = busy ? "Stop" : "Send"; };
 
-  // One streamed request. Rebuilds the content blocks so they can be sent back unchanged next turn.
-  async function ask(body, key, signal, onText) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(body) });
-    if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} const say = { 401: "That API key wasn't accepted. Check it and try again.", 403: "This key isn't allowed to use that model.", 429: "You've hit your rate limit. Wait a minute and try again.", 529: "Claude is busy right now. Try again shortly." }[res.status]; throw new Error([say, t].filter(Boolean).join(" ") || `The request failed (${res.status}).`); }
-    const rd = res.body.getReader(), dec = new TextDecoder(), blocks = []; let buf = "", stop = null, ended = false;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
-      while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); const data = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n"); if (!data) continue; const e = JSON.parse(data);
-        if (e.type === "error") throw new Error(e.error?.message || "Claude stopped with an error.");
-        if (e.type === "content_block_start") { blocks[e.index] = { ...e.content_block }; if (e.content_block.type === "server_tool_use") onText("", true); }
-        else if (e.type === "content_block_delta") { const b = blocks[e.index], d = e.delta;
-          if (d.type === "text_delta") { b.text += d.text; onText(d.text, false); } else if (d.type === "thinking_delta") b.thinking += d.thinking; else if (d.type === "signature_delta") b.signature = d.signature; else if (d.type === "input_json_delta") b._j = (b._j || "") + d.partial_json; else if (d.type === "citations_delta") (b.citations ||= []).push(d.citation); }
-        else if (e.type === "content_block_stop") { const b = blocks[e.index]; if (b._j !== undefined) { b.input = b._j ? JSON.parse(b._j) : {}; delete b._j; } }
-        else if (e.type === "message_delta") stop = e.delta.stop_reason; else if (e.type === "message_stop") ended = true; } }
-    if (!ended) throw new Error("The connection dropped before the answer finished."); return { blocks: blocks.filter(Boolean), stop };
-  }
   async function send() {
     if (busy) { busy.ctl.abort(); return; }
     const key = $("apiKey").value.trim(), text = $("msg").value.trim() || M[mode][3];
@@ -456,16 +470,9 @@ let coachWith;
     busy = { mode: my, text: "", searching: false, ctl: new AbortController() }; button(); render(); let err = "";
     try {
       const base = { model: $("model").value, max_tokens: my === "memo" ? 48000 : 16000, stream: true, system: SYSTEM_PROMPTS[my] }; if ($("web").checked) base.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }];
-      const history = chats[my].flatMap(m => m.turns || [{ role: m.role, content: m.content }]), turns = []; let r;
-      for (let i = 0; i < 6; i++) { // a long search can pause the turn; send it back unchanged to carry on
-        r = await ask({ ...base, messages: [...history, ...turns] }, key, busy.ctl.signal, (t, s) => { busy.text += t; busy.searching = s; if (!busy.q) { busy.q = true; requestAnimationFrame(() => { if (busy) busy.q = false; live(); }); } });
-        turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break;
-      }
-      if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
-      const all = turns.flatMap(t => t.content), seen = new Set(), sources = all.filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap(b => b.content).filter(s => /^https?:\/\//i.test(s.url || "") && !seen.has(s.url) && seen.add(s.url)).map(s => ({ url: s.url, title: s.title })), say = all.filter(b => b.type === "text").map(b => b.text).join("");
-      if (!say.trim()) throw new Error("Claude sent back an empty answer. Try again.");
-      chats[my].push({ role: "assistant", text: say, turns, sources, note: r.stop === "max_tokens" ? "This answer hit the length limit." : "" });
-    } catch (e) { chats[my].splice(chats[my].indexOf(turn), 1); const back = text === M[my][3] ? "" : text; if (mode === my && !$("msg").value) $("msg").value = back; else drafts[my] ||= back; err = e.name === "AbortError" ? "Stopped. Your message is back in the box." : e instanceof TypeError ? "Couldn't reach Anthropic. Check your connection, or an extension may be blocking it." : e.message; }
+      const history = chats[my].flatMap(m => m.turns || [{ role: m.role, content: m.content }]);
+      chats[my].push(await talk(base, history, key, busy.ctl.signal, (t, s) => { busy.text += t; busy.searching = s; if (!busy.q) { busy.q = true; requestAnimationFrame(() => { if (busy) busy.q = false; live(); }); } }));
+    } catch (e) { chats[my].splice(chats[my].indexOf(turn), 1); const back = text === M[my][3] ? "" : text; if (mode === my && !$("msg").value) $("msg").value = back; else drafts[my] ||= back; err = whyFailed(e); }
     busy = null; button(); render(mode === my ? err : "");
   }
   function swap(m) { drafts[mode] = $("msg").value; mode = m; $("msg").value = drafts[m]; render(); }
@@ -479,4 +486,102 @@ let coachWith;
   $("rpClose").onclick = () => $("report").close();
   $("rpSave").onclick = () => { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([reportHtml], { type: "text/html" })); a.href = u; a.download = "strategy-memo.html"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   render();
+}
+
+/* ===================== Live partner ===================== */
+{
+  const START = ["My 12-branch gym chain is losing members to a budget rival. Should I cut prices?", "We're a ₹40 crore snack brand. Should we launch in the Gulf next year?", "A competitor has offered to buy my company. How do I think about it?"];
+  const PUSH = ["What am I missing?", "Argue the opposite case", "Show me the numbers", "What do I do on Monday?"];
+  const SAMPLE = { question: "How does a 40-shop coffee chain get back to $12M profit in a year?", answer: "Keep the delivery app, but stop giving away a quarter of every order.", confidence: "medium", branches: [{ t: "Delivery commission took the margin", s: "holds", why: "It's $3.4M of the $4.0M fall" }, { t: "Fewer people visit the shops", s: "testing", why: "Need visits per shop, before and after the app" }, { t: "Rents rose", s: "out", why: "Only $0.2M of it" }], need: ["How many app customers used to walk in"], next: [{ what: "Test commission-free pickup in five shops", who: "Operations head", when: "week 2" }] };
+  const chat = []; let pad = null, fixed = null, busy = null, call = false, rec = null, quiet = 0, said = 0, pending = 0, gen = 0, keep = [];
+  const say = t => { $("pStat").textContent = t; }, SR = () => window.SpeechRecognition || window.webkitSpeechRecognition, list = x => Array.isArray(x) ? x : [], str = (x, n) => typeof x === "string" ? x.trim().slice(0, n) : "";
+
+  // The reply ends with a ```board block for the pad. Hide it, even while only part of it has arrived.
+  const spoken = t => t.replace(/```\s*board[\s\S]*$/, "").replace(/\n\s*`{1,3}\s*(?:b(?:o(?:a(?:rd?)?)?)?)?$/, "").trim();
+  function readPad(t) {
+    const m = t.match(/```\s*board\s*([\s\S]*?)(?:```|$)/); if (!m) return null; let d; try { d = JSON.parse(m[1]); } catch { return null; } if (!d || typeof d !== "object") return null;
+    const p = { question: str(d.question, 240), answer: str(d.answer, 300), confidence: ["low", "medium", "high"].includes(d.confidence) ? d.confidence : "", branches: list(d.branches).slice(0, 6).map(b => ({ t: str(b?.t, 90), s: ["holds", "out"].includes(b?.s) ? b.s : "testing", why: str(b?.why, 160) })).filter(b => b.t), need: list(d.need).slice(0, 4).map(x => str(x, 160)).filter(Boolean), next: list(d.next).slice(0, 5).map(x => ({ what: str(x?.what, 160), who: str(x?.who, 60), when: str(x?.when, 60) })).filter(x => x.what) };
+    return p.question || p.answer || p.branches.length ? p : null;
+  }
+  const MARK = { testing: "Testing", holds: "Holds up", out: "Ruled out" };
+  function drawPad(old) {
+    const p = pad || SAMPLE, was = new Map((old?.branches || []).map(b => [b.t, b.s + b.why]));
+    $("pad").innerHTML = `<h2>${pad ? "The pad" : "The pad, with an example"}</h2>` + (p.question ? `<div><h3>The question</h3><p>${esc(p.question)}</p></div>` : "") + (p.answer ? `<div class="ans">${esc(p.answer)}${p.confidence ? `<span>Confidence: ${p.confidence}</span>` : ""}</div>` : "")
+      + (p.branches.length ? `<div><h3>What we're testing</h3><ul class="bs">${p.branches.map(b => `<li class="${b.s}"><b><em>${esc(b.t)}</em><i>${MARK[b.s]}</i></b>${b.why ? `<span>${esc(b.why)}</span>` : ""}</li>`).join("")}</ul></div>` : "")
+      + (p.need.length ? `<div><h3>Still need to know</h3><ul>${p.need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "")
+      + (p.next.length ? `<div><h3>Next steps</h3><ul>${p.next.map(x => `<li>${esc(x.what)}${x.who || x.when ? ` (${esc([x.who, x.when].filter(Boolean).join(", "))})` : ""}</li>`).join("")}</ul></div>` : "")
+      + (pad ? `<div class="row"><button class="btn go" type="button" id="pMemo">Turn this into a memo</button></div>` : "");
+    if (!pad) return; $("pMemo").onclick = memo;
+    if (old?.answer !== p.answer) rise($("pad").querySelector(".ans")); let n = 0; // only what changed moves
+    $("pad").querySelectorAll(".bs li").forEach((li, i) => { const b = p.branches[i]; if (was.get(b.t) !== b.s + b.why) rise(li, 60 * ++n); });
+  }
+  function memo() {
+    const lines = chat.map(m => (m.role === "user" ? "Me: " : "Partner: ") + (m.role === "user" ? m.text : spoken(m.text))).join("\n\n");
+    endCall(); coachWith("memo", `Write the strategy memo for this decision. Use what was settled below and label anything assumed.\n\nQuestion: ${pad.question}\nAnswer so far: ${pad.answer} (confidence: ${pad.confidence || "not stated"})\nTested: ${pad.branches.map(b => `${b.t}: ${MARK[b.s].toLowerCase()}. ${b.why}`).join(" | ")}\nStill unknown: ${pad.need.join("; ") || "nothing listed"}\nNext steps: ${pad.next.map(x => [x.what, x.who, x.when].filter(Boolean).join(", ")).join("; ") || "none yet"}\n\nThe conversation:\n${lines}`);
+  }
+
+  function bubble(m) {
+    const d = document.createElement("div"); d.className = "msg" + (m.role === "user" ? " user" : ""); if (m.role === "user") { d.textContent = m.text; return d; }
+    d.innerHTML = md(spoken(m.text) || "I've updated the pad."); if (m.sources?.length) d.append(lookedUp(m.sources)); if (m.note) d.insertAdjacentHTML("beforeend", `<p><b>${esc(m.note)}</b></p>`); return d;
+  }
+  const chipRow = (items, act) => { const r = document.createElement("div"); r.className = "row"; for (const t of items) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => act(t); r.append(b); } return r; };
+  function render(err) {
+    const log = $("pLog"); log.innerHTML = "";
+    if (!chat.length && !busy) { const d = document.createElement("div"); d.className = "msg note"; d.innerHTML = "<h3>What are you trying to decide?</h3><p>Say what the business does, what's changed and what you're leaning towards. Rough numbers help. Or start from one of these:</p>"; d.append(chipRow(START, t => { $("pMsg").value = t; $("pMsg").focus(); })); log.append(d); }
+    chat.forEach(m => log.append(bubble(m)));
+    if (busy) { const d = document.createElement("div"); d.className = "msg"; d.id = "pLive"; log.append(d); live(); }
+    else if (chat.length && !err) { const d = document.createElement("div"); d.className = "msg note"; d.append(chipRow(PUSH, t => { if (!busy) send(t); })); log.append(d); }
+    if (err) { const d = document.createElement("div"); d.className = "msg err"; d.setAttribute("role", "alert"); d.textContent = err; log.append(d); }
+    log.scrollTop = chat.length || err || busy ? log.scrollHeight : 0; buttons();
+  }
+  function live() {
+    const d = $("pLive"); if (!d || !busy) return; const log = $("pLog"), low = log.scrollHeight - log.scrollTop - log.clientHeight < 80, now = /```\s*board/.test(busy.text) ? "Updating the pad" : busy.searching ? "Looking it up" : busy.text ? "" : "Thinking";
+    d.innerHTML = md(spoken(busy.text)) + `<p><span class="dots"><i></i><i></i><i></i></span>${now}</p>`; if (low) log.scrollTop = log.scrollHeight;
+  }
+  const buttons = () => { $("pSend").textContent = busy ? "Stop" : call && pending ? "Interrupt" : "Send"; $("pTalk").textContent = call ? "End call" : "Talk"; $("pTalk").classList.toggle("on", call); };
+
+  /* ---------- voice, using the browser's own speech features ---------- */
+  function hush() { gen++; pending = 0; keep = []; window.speechSynthesis?.cancel(); }
+  function feed(text, last) { // reads out each sentence as soon as it's complete
+    if (!call || !window.speechSynthesis) return; const rest = text.slice(said), m = last ? [rest] : rest.match(/^[\s\S]*[.!?](?=\s)|^[\s\S]*\n/); if (!m || !m[0]) return; said += m[0].length;
+    const plain = m[0].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`#|>]/g, "").replace(/^\s*[-•]\s+/gm, "");
+    for (const t of plain.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x))) { const u = new SpeechSynthesisUtterance(t), g = gen; u.lang = /^en/i.test(navigator.language) ? navigator.language : "en-GB"; u.onend = u.onerror = () => { if (g !== gen) return; pending--; buttons(); turnOver(); }; keep.push(u); pending++; speechSynthesis.speak(u); }
+    say("The partner is speaking. Press Interrupt to cut in."); buttons();
+  }
+  function turnOver() { if (call && !busy && !pending) listen(); }
+  function listen() {
+    if (!call || rec) return; const r = rec = new (SR())(), before = $("pMsg").value.trim(); r.lang = /^en/i.test(navigator.language) ? navigator.language : "en-GB"; r.interimResults = true; let heard = "", stopped = "";
+    r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(" ").replace(/\s+/g, " ").trim(); $("pMsg").value = [before, heard].filter(Boolean).join(" "); };
+    r.onerror = e => { stopped = { "not-allowed": "The microphone is blocked. Allow it for this page in your browser, or type instead.", "service-not-allowed": "This browser doesn't allow speech here. Type instead.", "audio-capture": "No microphone was found. Type instead.", network: "Your browser couldn't reach its speech service. Type instead." }[e.error] || ""; };
+    r.onend = () => { if (rec !== r) return; rec = null; if (!call) return; if (stopped) endCall(stopped); else if (heard) { quiet = 0; send(); } else if (++quiet > 2) endCall("I couldn't hear anything, so the call has ended. Press Talk to start again."); else listen(); };
+    say("Listening. Pause when you've finished and it'll be sent."); try { r.start(); } catch { rec = null; endCall("The microphone couldn't start. Type instead."); }
+  }
+  function endCall(why = "") { const r = rec, was = call; call = false; rec = null; quiet = 0; r?.abort(); if (was) { hush(); say(why); } buttons(); }
+  $("pTalk").hidden = !SR();
+  $("pTalk").onclick = () => { if (call) return endCall("Call ended."); if (!$("pKey").value.trim()) return needKey(); call = true; quiet = 0; hush(); buttons(); if (busy) { said = spoken(busy.text).length; say("The partner is thinking."); } else listen(); };
+
+  function needKey() { endCall(); render("Add your Claude API key first. The box is just below."); $("pKey").focus(); }
+  async function send(quick) {
+    if (busy) { busy.ctl.abort(); return; }
+    const key = $("pKey").value.trim(), text = quick || $("pMsg").value.trim(); if (!key) return needKey(); if (!text) { $("pMsg").focus(); return; }
+    if (rec) { const r = rec; rec = null; r.abort(); } hush(); said = 0;
+    // The brief and tools stay the same for a whole conversation, because Claude checks that its history hasn't changed.
+    fixed ||= { system: `${SYSTEM_PROMPTS.partner}\n\nToday is ${new Date().toISOString().slice(0, 10)}.`, ...($("pWeb").checked && { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }] }) };
+    const turn = { role: "user", text, content: text }; chat.push(turn); if (!quick) $("pMsg").value = ""; const mine = busy = { text: "", searching: false, ctl: new AbortController() }; let err = ""; say(call ? "The partner is thinking." : ""); render();
+    try {
+      const r = await talk({ model: $("pModel").value, max_tokens: 16000, stream: true, output_config: { effort: "medium" }, cache_control: { type: "ephemeral" }, fallbacks: "default", ...fixed }, chat.flatMap(m => m.turns || [{ role: m.role, content: m.content }]), key, mine.ctl.signal, (t, s) => { mine.text += t; mine.searching = s; feed(spoken(mine.text)); if (!mine.q) { mine.q = true; requestAnimationFrame(() => { mine.q = false; if (busy === mine) live(); }); } }, "server-side-fallback-2026-07-01");
+      chat.push(r); const next = readPad(r.text); if (next) { const old = pad; pad = next; drawPad(old); }
+    } catch (e) { chat.splice(chat.indexOf(turn), 1); if (!chat.length) fixed = null; if (!quick && !$("pMsg").value) $("pMsg").value = text; err = quick && e.name === "AbortError" ? "Stopped." : whyFailed(e); }
+    busy = null; if (err) endCall(); else feed(spoken(chat.at(-1).text), true); render(err); turnOver();
+  }
+  $("pSay").onsubmit = e => { e.preventDefault(); if (!busy && call && pending && !$("pMsg").value.trim()) { hush(); buttons(); turnOver(); } else send(); };
+  $("pMsg").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } };
+  $("pNew").onclick = () => { if (busy || (chat.length && !confirm("Clear this conversation and start a new problem?"))) return; endCall(); chat.length = 0; pad = fixed = null; $("pMsg").value = ""; say(""); drawPad(); render(); $("pMsg").focus(); };
+
+  // One key for the whole page
+  const same = (a, b) => { $(a).addEventListener("input", () => { $(b).value = $(a).value; }); }; same("pKey", "apiKey"); same("apiKey", "pKey"); $("pKey").value = $("apiKey").value;
+  $("pSave").onclick = () => { $("kSave").click(); $("pNote").textContent = $("kMsg").textContent; };
+  $("kForget").addEventListener("click", () => { $("pKey").value = ""; });
+  addEventListener("pagehide", () => endCall());
+  drawPad(); render();
 }

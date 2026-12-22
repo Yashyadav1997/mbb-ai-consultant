@@ -1,9 +1,27 @@
-<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
-<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
+<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#partner">MBB AI Consultant</a></b>
+<div class="links" id="links"><a href="#partner">Partner</a><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
 
 <main>
+<section class="band dark" id="partner"><div class="in">
+  <div class="top"><h1>Bring your hardest business decision to a senior partner</h1>
+  <p>Talk or type. An AI partner asks what a top consulting partner would ask, tells you when you're solving the wrong problem, and works out the answer on the pad as you go.</p></div>
+  <div class="desk">
+    <div class="chat talk"><div id="pLog" role="log" aria-label="Conversation with the partner" tabindex="0"></div>
+      <form class="say" id="pSay"><textarea id="pMsg" rows="2" aria-label="Your message to the partner" placeholder="Describe the decision you face"></textarea><button class="btn" type="button" id="pTalk" hidden>Talk</button><button class="btn go" id="pSend">Send</button></form>
+      <p class="small" id="pStat" role="status"></p></div>
+    <aside class="pad" id="pad" aria-label="The partner's pad"></aside>
+    <div class="setup">
+      <label for="pKey">Claude API key<input type="password" id="pKey" autocomplete="off" placeholder="sk-ant-…"></label>
+      <label for="pModel">Model<select id="pModel"><option value="claude-opus-5-6">Claude Opus 5.6 (strongest)</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6 (costs half as much)</option></select></label>
+      <label class="ck"><input type="checkbox" id="pWeb" checked><span>Let it look up current facts. Searches cost extra.</span></label>
+      <div class="row"><button class="btn" type="button" id="pSave">Remember key</button><button class="btn" type="button" id="pNew">New problem</button></div>
+      <p id="pNote" role="status">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. It goes straight from this browser to Anthropic, who charge you for what you use. The partner is software, not a person, and isn't connected to McKinsey or any other firm.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="band" id="tree"><div class="in">
-  <div class="top"><h1>Practise consulting cases, from first question to final answer</h1>
+  <div class="top"><h2>Practise breaking a problem into parts</h2>
   <p>Pick a problem and watch it break into parts. Then click a possible cause to confirm it, and again to rule it out. That's most of what a case interview tests.</p></div>
   <div class="row" id="treeTabs"></div>
   <div class="tree" id="treeBox"></div>

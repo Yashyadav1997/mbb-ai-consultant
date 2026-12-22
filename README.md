@@ -4,6 +4,7 @@ A one-page site for practising consulting cases. The page is a single `index.htm
 
 ## What's on the page
 
+- **Live partner.** Bring a real business problem and talk it through, by voice or by typing. An AI partner asks the hard questions, gives an early answer and keeps a pad beside the chat with the question, the answer so far, the issue tree, what's missing and next steps. Turn it into a memo when you're done. Needs your own Claude API key.
 - **Issue trees.** Six common problems. Click a cause to confirm it or rule it out, and the page tells you what to test next.
 - **News.** Five to eight real business stories a day: profits up and down, new businesses, deals, the economy and new thinking. Each has a source, a lesson and a case question.
 - **Lessons.** One new skill a day from case coaches, business schools and NPTEL lectures. Answer the question first, then compare.
@@ -15,19 +16,21 @@ A one-page site for practising consulting cases. The page is a single `index.htm
 - **Industries.** How 12 industries make money.
 - **AI coach.** Case interviewer, guesstimate coach and strategy memo writer. Needs your own Claude API key.
 
-Everything except the coach works offline. Animation turns off if your device asks for reduced motion.
+Everything except the partner and the coach works offline. Animation turns off if your device asks for reduced motion.
 
 ## Running it
 
 Open `index.html` in a browser, or put it on any static host.
 
-## Using the AI coach
+## Using the partner and the coach
 
 1. Get a Claude API key at [console.anthropic.com](https://console.anthropic.com/).
 2. Paste it into the key box. It's only saved if you press **Remember key**, and then only in that browser.
-3. Pick a mode and press Send.
+3. For the partner, describe the problem and press **Send**, or press **Talk** for a spoken conversation. For the coach, pick a mode and press **Send**.
 
-The key and your messages go straight from your browser to `api.anthropic.com`, using Anthropic's `anthropic-dangerous-direct-browser-access` header. Don't save a key on a shared computer. You pay Anthropic for what you use, and web searches cost extra.
+The key and your messages go straight from your browser to `api.anthropic.com`, using Anthropic's `anthropic-dangerous-direct-browser-access` header. Don't save a key on a shared computer. You pay Anthropic for what you use, and web searches cost extra. The partner starts on Claude Opus 5.6, which needs Anthropic's standard 30-day data retention.
+
+**Talk** uses your browser's own speech features and works in Chrome, Edge and Safari. Some browsers send the audio to their maker to turn it into text. The partner is software, not a person, and isn't connected to any consulting firm.
 
 ## Changing it
 
@@ -39,7 +42,7 @@ Edit the files in `src/`, not `index.html`. You need Node 22 or later and Google
 | `src/lessons.json` | Lessons from videos, newest first |
 | `src/data.js` | Frameworks, cases, guesstimates, industries |
 | `src/app.js`, `src/style.css`, `src/body.html` | How the page works and looks |
-| `src/prompts.js` | What the coach is told |
+| `src/prompts.js` | What the partner and the coach are told |
 | `DAILY.md` | Rules for the daily update |
 | `DESIGN.md` | Design rules, and what's been learned so far |
 | `tools/read-video.js` | Reads a YouTube video's transcript in the browser |

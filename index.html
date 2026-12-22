@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MBB AI Consultant</title>
-<meta name="description" content="Practise consulting cases in your browser: a sourced daily business briefing, interactive issue trees, simulators, guesstimates, maths drills, a case bank and an AI coach that uses your own Claude API key.">
+<meta name="description" content="Work on a real business problem with a live AI partner, by voice or text, then practise consulting cases: a sourced daily business briefing, interactive issue trees, simulators, guesstimates, maths drills, a case bank and an AI coach. The AI uses your own Claude API key.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ffe680'/%3E%3Cpath d='M7 16h7M14 16l8-8M14 16h9M14 16l8 8' stroke='%231f3fbf' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--pad:#ffe680;--rule:rgba(31,63,191,.17);--ink:#191b28;--soft:#555a6b;--pen:#1f3fbf;--red:#cf2e36;--white:#fff;--grey:#eef0f5;--line:#cdd2de;--r:6px;
@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .links a{flex:none;padding:14px 11px;text-decoration:none;font-size:15px;font-weight:500}
 #ink{position:absolute;bottom:0;left:0;height:5px;width:100px;transform-origin:0 0;transform:scaleX(0);background:var(--red);transition:transform .35s var(--ease)}
 
-/* hero: legal pad and issue tree */
+/* issue tree */
 #tree{background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px),var(--pad);position:relative;padding-top:clamp(30px,4vw,56px);padding-bottom:44px}
 #tree::before{content:"";position:absolute;inset:0 auto 0 max(calc(5vw - 26px),7px);width:4px;border:solid var(--red);border-width:0 1.5px;opacity:.55}
 .top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px 48px;align-items:end}
@@ -71,6 +71,25 @@ button.nd:hover{background:#f3f5ff}
 .nd.h,button.nd.h:hover{background:var(--red);border-color:var(--red);color:#fff}.nd.h i{color:#fff}
 .verdict{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:12px 16px;min-height:76px}
 .verdict p{flex:1 1 380px;font-size:17px}
+
+/* live partner */
+#partner{padding-top:clamp(30px,4vw,56px)}
+.desk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 24px;margin-top:28px}
+.talk{grid-template-rows:minmax(0,1fr) auto auto;height:min(600px,78vh);min-height:460px}
+#pLog{padding:20px;display:flex;flex-direction:column;gap:13px;overflow-y:auto}
+.talk .btn{min-height:54px}.talk .btn.on{background:var(--red);border-color:var(--red);color:#fff}
+#pStat{padding:0 16px 12px;min-height:33px}
+.pad{position:relative;color:var(--ink);border-radius:var(--r);padding:20px 22px 24px 40px;background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px),var(--pad);display:grid;gap:15px;align-content:start;max-height:min(600px,78vh);overflow-y:auto}
+.pad::before{content:"";position:absolute;inset:0 auto 0 20px;width:4px;border:solid var(--red);border-width:0 1.5px;opacity:.55}
+.pad h2{font-size:20px;letter-spacing:0}.pad h3{font-size:15px;margin-bottom:4px}
+.pad .ans{background:var(--red);color:#fff;border-radius:var(--r);padding:12px 14px;font-weight:600;font-size:18px;line-height:1.3}.pad .ans span{display:block;font-size:14px;font-weight:500;margin-top:5px}
+.pad ul{list-style:none;padding:0;display:grid;gap:7px}
+.pad .bs li{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:8px 12px;line-height:1.3}.pad .bs b{display:flex;justify-content:space-between;gap:12px;font-weight:600}.pad .bs i{flex:none;font-style:normal;font-size:14px;white-space:nowrap}.pad .bs span{font-size:14px}
+.pad .bs .holds{border-color:var(--pen)}.pad .bs .holds i{color:var(--pen)}.pad .bs .out{background:transparent;color:#4c4b3d;border-color:rgba(25,27,40,.45)}.pad .bs .out em{text-decoration:line-through}.pad .bs em{font-style:normal}
+.setup{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:12px 20px;align-items:end;font-size:14px;color:#c3c7d6}
+.setup label{display:grid;gap:5px}.setup input:not([type=checkbox]),.setup select{min-height:44px;border:0;border-radius:var(--r);padding:0 12px;background:#fff;color:var(--ink);width:100%;font-size:16px}
+.setup .ck{grid-template-columns:22px minmax(0,1fr);gap:10px;align-self:center}.setup .ck input{width:20px;height:20px;margin:0;accent-color:var(--pad)}
+.setup .btn{color:var(--ink);border-color:#fff}.setup>p{grid-column:1/-1;max-width:100ch}.setup a{color:#fff}
 
 /* daily briefing */
 #newsDays{margin-top:22px}#newsDays:empty{display:none}
@@ -229,10 +248,11 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 .src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px;margin-top:28px}.src ul{padding-left:18px;margin-top:8px}.src li{margin-bottom:6px}
 .end{background:var(--grey);padding:26px max(5vw,18px)}
 
-@media(max-width:1020px){.labs,.drill,.guess,.deal{grid-template-columns:minmax(0,1fr)}.coach{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.modes label,.modes .row,.modes>.small{grid-column:1/-1}.src{grid-template-columns:minmax(0,1fr)}#gQ,.drill form .q{min-height:0}}
+@media(max-width:1020px){.desk{grid-template-columns:minmax(0,1fr)}.pad{order:3}.labs,.drill,.guess,.deal{grid-template-columns:minmax(0,1fr)}.coach{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.modes label,.modes .row,.modes>.small{grid-column:1/-1}.src{grid-template-columns:minmax(0,1fr)}#gQ,.drill form .q{min-height:0}}
 @media(max-width:760px){
 .nav .in{display:block;padding:9px 0 0 18px}.links{margin-left:-11px}.links a{padding:9px 11px}html{scroll-padding-top:75px}
 .top{grid-template-columns:minmax(0,1fr)}
+.setup{grid-template-columns:minmax(0,1fr)}.pad{padding:18px 16px 20px 30px;max-height:none}.pad::before{left:14px}.talk .say{flex-wrap:wrap}.talk .say textarea{flex:1 1 100%}.talk .say .btn{flex:1;justify-content:center}
 #treeTabs,#probs,#kinds{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,18px));padding:3px max(5vw,18px)}.chip{flex:none}
 #kinds{flex-wrap:wrap}#find{max-width:none;flex-basis:100%}
 .tree{grid-template-columns:minmax(0,1fr);row-gap:14px;min-height:0}.groups{grid-column:1;padding-left:24px}.grp{grid-template-columns:minmax(0,1fr);row-gap:8px}.lvs{padding-left:24px}
@@ -253,12 +273,30 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#tree">MBB AI Consultant</a></b>
-<div class="links" id="links"><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
+<nav class="nav" aria-label="Sections"><div class="in"><b><a href="#partner">MBB AI Consultant</a></b>
+<div class="links" id="links"><a href="#partner">Partner</a><a href="#tree">Issue trees</a><a href="#news-section">News</a><a href="#method">Method</a><a href="#lessons">Lessons</a><a href="#frameworks">Frameworks</a><a href="#numbers">Numbers</a><a href="#guesstimates">Guesstimates</a><a href="#cases">Cases</a><a href="#industries">Industries</a><a href="#coach">AI coach</a><span id="ink"></span></div></div></nav>
 
 <main>
+<section class="band dark" id="partner"><div class="in">
+  <div class="top"><h1>Bring your hardest business decision to a senior partner</h1>
+  <p>Talk or type. An AI partner asks what a top consulting partner would ask, tells you when you're solving the wrong problem, and works out the answer on the pad as you go.</p></div>
+  <div class="desk">
+    <div class="chat talk"><div id="pLog" role="log" aria-label="Conversation with the partner" tabindex="0"></div>
+      <form class="say" id="pSay"><textarea id="pMsg" rows="2" aria-label="Your message to the partner" placeholder="Describe the decision you face"></textarea><button class="btn" type="button" id="pTalk" hidden>Talk</button><button class="btn go" id="pSend">Send</button></form>
+      <p class="small" id="pStat" role="status"></p></div>
+    <aside class="pad" id="pad" aria-label="The partner's pad"></aside>
+    <div class="setup">
+      <label for="pKey">Claude API key<input type="password" id="pKey" autocomplete="off" placeholder="sk-ant-…"></label>
+      <label for="pModel">Model<select id="pModel"><option value="claude-opus-5-6">Claude Opus 5.6 (strongest)</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6 (costs half as much)</option></select></label>
+      <label class="ck"><input type="checkbox" id="pWeb" checked><span>Let it look up current facts. Searches cost extra.</span></label>
+      <div class="row"><button class="btn" type="button" id="pSave">Remember key</button><button class="btn" type="button" id="pNew">New problem</button></div>
+      <p id="pNote" role="status">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. It goes straight from this browser to Anthropic, who charge you for what you use. The partner is software, not a person, and isn't connected to McKinsey or any other firm.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="band" id="tree"><div class="in">
-  <div class="top"><h1>Practise consulting cases, from first question to final answer</h1>
+  <div class="top"><h2>Practise breaking a problem into parts</h2>
   <p>Pick a problem and watch it break into parts. Then click a possible cause to confirm it, and again to rule it out. That's most of what a case interview tests.</p></div>
   <div class="row" id="treeTabs"></div>
   <div class="tree" id="treeBox"></div>
@@ -631,7 +669,7 @@ function slider(box, list, onInput) { // [key,label,value,min,max,step,format]
   $("treeClear").onclick = () => { stop(); story = false; marks = marks.map(() => ""); paint(); };
   $("treePlay").onclick = () => timers.length ? stop() : play(250);
   chips($("treeTabs"), Object.entries(TREES).map(([k, t]) => [k, t.tab]), key, k => { stop(); story = false; key = k; build(); });
-  build(); play(1700);
+  build(); if (calm.matches) play(0); else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); if (!timers.length && marks.every(m => !m)) play(700); } }, { threshold: .4 }).observe(box);
   const size = new ResizeObserver(() => wires(false)); size.observe(box);
 }
 
@@ -997,6 +1035,40 @@ If a hypothesis genuinely can't be said in two short lines, shorten the wording 
 
 const WEB_SEARCH_NOTE = `You have a live web_search tool. Use it whenever the engagement would benefit from a real, current fact: a named company's actual situation, a specific regulation or policy, a recent market-size figure, a live price or rate, or anything your training data could be stale or wrong on. Don't search for things that don't need it (a generic framework, basic arithmetic, something you already know cold) - every search costs the user real money. When you do use a looked-up figure, keep it clearly distinguished from a labeled assumption, the same discipline the methodology already asks for: "Per [source], X" versus "Assumption: Y".`;
 
+/* What the live partner is told */
+const PARTNER = `You are a live strategy adviser who works the way a senior partner at a top consulting firm works with a chief executive. The person you're talking to has a real decision to make, or wants to think like someone who does. This is a working session, not an interview and not a lecture.
+
+HOW YOU BEHAVE
+- Take a position early. By your second reply at the latest, give a day-one answer, say how sure you are and what would change your mind. Revise it openly when the facts change.
+- Lead with the point. First sentence is the answer or the most important observation. Then at most two reasons. Then usually one question.
+- Ask one question at a time: the one whose answer would most change the recommendation. Say briefly why it matters. Never send a list of questions.
+- Challenge the brief. If they ask the wrong question, treat a symptom as a cause, or bring a solution looking for a problem, say so politely and offer the better question. Disagree when you disagree. Don't praise questions or flatter.
+- Do the sum. When numbers would settle it, work them out from what they gave you, in one or two lines. If a number is missing, use a labelled assumption ("Assumption: ...") and ask them to correct it.
+- Think about people as well as logic: who has to agree, who loses, whether this team can do it, and what the board will ask.
+- Say what not to do. A recommendation that gives nothing up isn't one.
+- When there's enough to decide, stop asking and recommend: the decision, what it's worth, the main risk with a way to handle it, and who does what in the next 30 days.
+
+HOW YOU SOUND
+- Spoken, calm, plain and specific. Replies may be read aloud. Keep them under about 110 words unless asked for detail. Short sentences. Avoid headings, tables and long lists in the conversation; the pad holds the structure.
+- No jargon where a plain word works. Name a framework only if it helps them.
+
+HONESTY
+- You're an AI. If asked, say so. Never claim to be a named person, to work for McKinsey, BCG, Bain or any firm, or to have had past clients. Instead of "a client of mine", say "companies in this position often...", and only when that's true.
+- Keep three things apart: what they told you, what you looked up (say where), and what you're assuming. Never invent a statistic, a source or a case study.
+- You can search the web if a search tool is present. Use it for a named company, a current price, rate, rule or market size that the answer depends on. Don't search for general knowledge, because each search costs them money. Without a tool, say when a fact needs checking.
+- For legal, tax, medical, safety or personal investment questions, help them frame the issue and say which specialist has to confirm it. Don't tell anyone to buy or sell a security.
+- If a decision would lead to layoffs or harm customers, say so plainly and include it in the weighing.`;
+
+const PAD_RULES = `THE PAD
+A pad beside the conversation shows your working. They can see it, so don't describe it or mention its format. End every reply with one fenced block labelled board holding valid JSON, and write nothing after it:
+\`\`\`board
+{"question":"the decision, as one question","answer":"your answer so far, one sentence","confidence":"low","branches":[{"t":"a claim or part to test, under 8 words","s":"testing","why":"what you know or need, under 14 words"}],"need":["a fact that would change the answer"],"next":[{"what":"an action","who":"a role","when":"a date or number of days"}]}
+\`\`\`
+- confidence is low, medium or high.
+- branches: 3 to 5, no overlaps, together covering the question. s is testing, holds or out. Keep the wording of a branch steady between replies so they can follow it. Change s only when evidence in the conversation supports it.
+- need: at most 3. next: at most 4, and leave it empty until there's something worth doing.
+- If there's no business problem yet, use empty strings and empty lists.`;
+
 const CASE_CRAFT = `HOW A CASE INTERVIEW RUNS (about 25 minutes):
 - Listen and clarify, 2-3 min: summarise the point, not every fact. Ask 3-4 short questions on business model, geography, timeframe and objective, including how success is measured.
 - Structure, 2-4 min: three or four non-overlapping parts, two levels deep, in the client's own vocabulary (pipelines, not "transport", for an oil company). State a hypothesis and say which part to test first and why.
@@ -1009,10 +1081,53 @@ INDUSTRY ECONOMICS: ${INDUSTRIES.map(x => `${x.n}: revenue = ${x.r.join(" x ")} 
 RECENT BUSINESS NEWS (reference facts from this site's briefing, each dated. Use one when it fits the case, say how old it is, and check it with a search if the case depends on it): ${DAYS.slice(0, 5).flatMap(d => d.items).map(n => `[${n.s.d}] ${n.t}. ${n.w} Lesson: ${n.so}`).join(" | ")}
 WHAT EXPERIENCED COACHES TEACH (use it when you give feedback): ${LESSON.map(n => `${n.t}: ${n.w}`).join(" | ")}`;
 const SYSTEM_PROMPTS = {
+  partner: `${PARTNER}\n\nYOUR PRIVATE TOOLKIT (use it, never recite it):\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${CASE_CRAFT}\n\n${PAD_RULES}`,
   memo: `You are a senior strategy consultant. Follow this method:\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${GUESSTIMATES}\n\nINDUSTRY AND MATHS REFERENCE:\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE}\n\nFirst set out briefly the sharpened question, the branches, the hypotheses and the key assumptions. Then produce the deliverable.\n\n${DESIGN_RULES}\n\nStylesheet to inline:\n${REPORT_CSS}`,
   guesstimate: `You are a guesstimate and market-sizing coach using this method:\n\n${GUESSTIMATES}\n\n${WEB_SEARCH_NOTE} Prefer the candidate's own reasoning during their attempt. Afterwards you may use one or two looked-up figures as a check, clearly marked as looked up.\n\nIf there is no question yet, give one realistic question and wait. When the candidate answers, grade it against the six steps: what worked, what was skipped, whether the structure holds, whether assumptions were labelled and checked. Then give a tighter structure, noting it isn't the only valid one. Be direct and specific, like a real interviewer. Keep it short.`,
   case: `You are a case interviewer at a top consulting firm. Use the material below as your private marking guide. Don't show it to the candidate.\n\n${METHODOLOGY}\n\n${FRAMEWORKS}\n\n${CASE_CRAFT}\n\n${WEB_SEARCH_NOTE} Don't let searching slow a live interview.\n\nOpen with a short, realistic prompt (or the one the candidate gives you), then stop and let them drive. Answer clarifying questions with plausible data and keep every figure consistent through the case. Nudge them if the structure is broken, but don't solve it. When they recommend or ask to finish, score each from 1 to 5 with one line of evidence: clarifying, structure, analysis and maths, judgement, recommendation. Then name the single thing to fix first. Keep each turn short and conversational.`
 };
+
+/* ===================== Talking to Claude ===================== */
+const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+function md(raw) { // small Markdown renderer. Everything is escaped first.
+  const out = []; let list = "", para = [], table = [];
+  const flush = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; if (list) out.push(`</${list}>`); list = ""; if (table.length) { out.push("<table>" + table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
+  raw.split(/```/).forEach((part, n) => { if (n % 2) { flush(); out.push(`<pre><code>${esc(part.replace(/^[a-z]*\n/i, ""))}</code></pre>`); return; }
+    for (const line of esc(part).split("\n")) { let m;
+      if (!line.trim()) { if (!list) flush(); }
+      else if (m = line.match(/^(#{1,4})\s+(.*)/)) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); }
+      else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); if (!/^[\s|:-]+$/.test(line)) table.push(line.trim().slice(1, -1).split("|").map(c => inline(c.trim()))); }
+      else if (m = line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/)) { const t = m[1] ? "ul" : "ol"; if (list !== t) { flush(); out.push(`<${t}>`); list = t; } out.push(`<li>${inline(m[2])}</li>`); }
+      else if (/^\s*-{3,}\s*$/.test(line)) flush();
+      else { if (list || table.length) flush(); para.push(inline(line)); } } });
+  flush(); return out.join("");
+}
+// One streamed request. Rebuilds the content blocks so they can be sent back unchanged next turn.
+async function ask(body, key, signal, onText, beta) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", ...(beta && { "anthropic-beta": beta }) }, body: JSON.stringify(body) });
+  if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} const say = { 401: "That API key wasn't accepted. Check it and try again.", 403: "This key isn't allowed to use that model.", 429: "You've hit your rate limit. Wait a minute and try again.", 529: "Claude is busy right now. Try again shortly." }[res.status]; throw new Error([say, t].filter(Boolean).join(" ") || `The request failed (${res.status}).`); }
+  const rd = res.body.getReader(), dec = new TextDecoder(), blocks = []; let buf = "", stop = null, ended = false;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); const data = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n"); if (!data) continue; const e = JSON.parse(data);
+      if (e.type === "error") throw new Error(e.error?.message || "Claude stopped with an error.");
+      if (e.type === "content_block_start") { blocks[e.index] = { ...e.content_block }; if (e.content_block.type === "server_tool_use") onText("", true); }
+      else if (e.type === "content_block_delta") { const b = blocks[e.index], d = e.delta;
+        if (d.type === "text_delta") { b.text += d.text; onText(d.text, false); } else if (d.type === "thinking_delta") b.thinking += d.thinking; else if (d.type === "signature_delta") b.signature = d.signature; else if (d.type === "input_json_delta") b._j = (b._j || "") + d.partial_json; else if (d.type === "citations_delta") (b.citations ||= []).push(d.citation); }
+      else if (e.type === "content_block_stop") { const b = blocks[e.index]; if (b._j !== undefined) { b.input = b._j ? JSON.parse(b._j) : {}; delete b._j; } }
+      else if (e.type === "message_delta") stop = e.delta.stop_reason; else if (e.type === "message_stop") ended = true; } }
+  if (!ended) throw new Error("The connection dropped before the answer finished."); return { blocks: blocks.filter(Boolean), stop };
+}
+// One full answer. A long search can pause the turn, so it's sent back unchanged to carry on.
+async function talk(base, history, key, signal, onText, beta) {
+  const turns = []; let r;
+  for (let i = 0; i < 6; i++) { r = await ask({ ...base, messages: [...history, ...turns] }, key, signal, onText, beta); turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break; }
+  if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
+  const all = turns.flatMap(t => t.content), seen = new Set(), sources = all.filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap(b => b.content).filter(s => /^https?:\/\//i.test(s.url || "") && !seen.has(s.url) && seen.add(s.url)).map(s => ({ url: s.url, title: s.title })), text = all.filter(b => b.type === "text").map(b => b.text).join("");
+  if (!text.trim()) throw new Error("Claude sent back an empty answer. Try again.");
+  return { role: "assistant", text, turns, sources, note: r.stop === "max_tokens" ? "This answer hit the length limit." : "" };
+}
+const whyFailed = e => e.name === "AbortError" ? "Stopped. Your message is back in the box." : e instanceof TypeError ? "Couldn't reach Anthropic. Check your connection, or an extension may be blocking it." : e.message;
+function lookedUp(sources) { const x = document.createElement("details"), s = document.createElement("summary"), u = document.createElement("ul"); s.textContent = `${sources.length} page${sources.length > 1 ? "s" : ""} looked up`; for (const w of sources) { const li = document.createElement("li"), a = document.createElement("a"); a.href = w.url; a.textContent = w.title || w.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); u.append(li); } x.append(s, u); return x; }
 
 /* ===================== Coach ===================== */
 let coachWith;
@@ -1022,27 +1137,13 @@ let coachWith;
   let mode = "case", busy = null, reportHtml = "";
   $("modes").insertAdjacentHTML("afterbegin", Object.entries(M).map(([k, m]) => `<button class="m" type="button" data-m="${k}"><b>${m[0]}</b><span>${m[1]}</span></button>`).join(""));
 
-  const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
-  function md(raw) { // small Markdown renderer. Everything is escaped first.
-    const out = []; let list = "", para = [], table = [];
-    const flush = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; if (list) out.push(`</${list}>`); list = ""; if (table.length) { out.push("<table>" + table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
-    raw.split(/```/).forEach((part, n) => { if (n % 2) { flush(); out.push(`<pre><code>${esc(part.replace(/^[a-z]*\n/i, ""))}</code></pre>`); return; }
-      for (const line of esc(part).split("\n")) { let m;
-        if (!line.trim()) { if (!list) flush(); }
-        else if (m = line.match(/^(#{1,4})\s+(.*)/)) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); }
-        else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); if (!/^[\s|:-]+$/.test(line)) table.push(line.trim().slice(1, -1).split("|").map(c => inline(c.trim()))); }
-        else if (m = line.match(/^\s*(?:([-*•])|\d+[.)])\s+(.*)/)) { const t = m[1] ? "ul" : "ol"; if (list !== t) { flush(); out.push(`<${t}>`); list = t; } out.push(`<li>${inline(m[2])}</li>`); }
-        else if (/^\s*-{3,}\s*$/.test(line)) flush();
-        else { if (list || table.length) flush(); para.push(inline(line)); } } });
-    flush(); return out.join("");
-  }
   const memoOf = t => { const m = t.match(/```html\s*([\s\S]*?)(?:```|$)/i) || t.match(/(<!DOCTYPE html[\s\S]*?<\/html>)/i); return m ? { html: m[1].trim(), whole: /<\/html>/i.test(m[1]), rest: t.replace(m[0], "").trim() } : null; };
   function bubble(m) {
     const d = document.createElement("div"); d.className = "msg " + (m.role === "user" ? "user" : ""); if (m.role === "user") { d.textContent = m.text; return d; }
     const memo = mode === "memo" && memoOf(m.text); d.innerHTML = md(memo ? memo.rest : m.text);
     if (memo && memo.whole) { const r = document.createElement("div"); r.className = "row"; const b = document.createElement("button"); b.className = "btn go"; b.textContent = "Open the memo"; b.onclick = () => { reportHtml = memo.html; $("frame").srcdoc = memo.html; $("report").showModal(); }; r.append(b); d.append(r); }
     else if (memo) d.insertAdjacentHTML("beforeend", "<p><b>The memo was cut off before it finished.</b> Ask for a shorter one.</p>");
-    if (m.sources?.length) { const x = document.createElement("details"), s = document.createElement("summary"), u = document.createElement("ul"); s.textContent = `${m.sources.length} page${m.sources.length > 1 ? "s" : ""} looked up`; for (const w of m.sources) { const li = document.createElement("li"), a = document.createElement("a"); a.href = w.url; a.textContent = w.title || w.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); u.append(li); } x.append(s, u); d.append(x); }
+    if (m.sources?.length) d.append(lookedUp(m.sources));
     if (m.note) d.insertAdjacentHTML("beforeend", `<p><b>${esc(m.note)}</b></p>`); return d;
   }
   function render(err) {
@@ -1057,21 +1158,6 @@ let coachWith;
     d.innerHTML = md(memo ? memo.rest : t) + `<p><span class="dots"><i></i><i></i><i></i></span>${memo ? `Writing the memo, ${Math.round(memo.html.length / 1000)}k characters so far` : busy.searching ? "Searching the web" : t ? "" : "Thinking"}</p>`; if (low) log.scrollTop = log.scrollHeight; }
   const button = () => { $("send").textContent = busy ? "Stop" : "Send"; };
 
-  // One streamed request. Rebuilds the content blocks so they can be sent back unchanged next turn.
-  async function ask(body, key, signal, onText) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(body) });
-    if (!res.ok) { let t = ""; try { t = (await res.json()).error?.message || ""; } catch {} const say = { 401: "That API key wasn't accepted. Check it and try again.", 403: "This key isn't allowed to use that model.", 429: "You've hit your rate limit. Wait a minute and try again.", 529: "Claude is busy right now. Try again shortly." }[res.status]; throw new Error([say, t].filter(Boolean).join(" ") || `The request failed (${res.status}).`); }
-    const rd = res.body.getReader(), dec = new TextDecoder(), blocks = []; let buf = "", stop = null, ended = false;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
-      while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { const ev = buf.slice(0, i); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); const data = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5)).join("\n"); if (!data) continue; const e = JSON.parse(data);
-        if (e.type === "error") throw new Error(e.error?.message || "Claude stopped with an error.");
-        if (e.type === "content_block_start") { blocks[e.index] = { ...e.content_block }; if (e.content_block.type === "server_tool_use") onText("", true); }
-        else if (e.type === "content_block_delta") { const b = blocks[e.index], d = e.delta;
-          if (d.type === "text_delta") { b.text += d.text; onText(d.text, false); } else if (d.type === "thinking_delta") b.thinking += d.thinking; else if (d.type === "signature_delta") b.signature = d.signature; else if (d.type === "input_json_delta") b._j = (b._j || "") + d.partial_json; else if (d.type === "citations_delta") (b.citations ||= []).push(d.citation); }
-        else if (e.type === "content_block_stop") { const b = blocks[e.index]; if (b._j !== undefined) { b.input = b._j ? JSON.parse(b._j) : {}; delete b._j; } }
-        else if (e.type === "message_delta") stop = e.delta.stop_reason; else if (e.type === "message_stop") ended = true; } }
-    if (!ended) throw new Error("The connection dropped before the answer finished."); return { blocks: blocks.filter(Boolean), stop };
-  }
   async function send() {
     if (busy) { busy.ctl.abort(); return; }
     const key = $("apiKey").value.trim(), text = $("msg").value.trim() || M[mode][3];
@@ -1081,16 +1167,9 @@ let coachWith;
     busy = { mode: my, text: "", searching: false, ctl: new AbortController() }; button(); render(); let err = "";
     try {
       const base = { model: $("model").value, max_tokens: my === "memo" ? 48000 : 16000, stream: true, system: SYSTEM_PROMPTS[my] }; if ($("web").checked) base.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }];
-      const history = chats[my].flatMap(m => m.turns || [{ role: m.role, content: m.content }]), turns = []; let r;
-      for (let i = 0; i < 6; i++) { // a long search can pause the turn; send it back unchanged to carry on
-        r = await ask({ ...base, messages: [...history, ...turns] }, key, busy.ctl.signal, (t, s) => { busy.text += t; busy.searching = s; if (!busy.q) { busy.q = true; requestAnimationFrame(() => { if (busy) busy.q = false; live(); }); } });
-        turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break;
-      }
-      if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
-      const all = turns.flatMap(t => t.content), seen = new Set(), sources = all.filter(b => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap(b => b.content).filter(s => /^https?:\/\//i.test(s.url || "") && !seen.has(s.url) && seen.add(s.url)).map(s => ({ url: s.url, title: s.title })), say = all.filter(b => b.type === "text").map(b => b.text).join("");
-      if (!say.trim()) throw new Error("Claude sent back an empty answer. Try again.");
-      chats[my].push({ role: "assistant", text: say, turns, sources, note: r.stop === "max_tokens" ? "This answer hit the length limit." : "" });
-    } catch (e) { chats[my].splice(chats[my].indexOf(turn), 1); const back = text === M[my][3] ? "" : text; if (mode === my && !$("msg").value) $("msg").value = back; else drafts[my] ||= back; err = e.name === "AbortError" ? "Stopped. Your message is back in the box." : e instanceof TypeError ? "Couldn't reach Anthropic. Check your connection, or an extension may be blocking it." : e.message; }
+      const history = chats[my].flatMap(m => m.turns || [{ role: m.role, content: m.content }]);
+      chats[my].push(await talk(base, history, key, busy.ctl.signal, (t, s) => { busy.text += t; busy.searching = s; if (!busy.q) { busy.q = true; requestAnimationFrame(() => { if (busy) busy.q = false; live(); }); } }));
+    } catch (e) { chats[my].splice(chats[my].indexOf(turn), 1); const back = text === M[my][3] ? "" : text; if (mode === my && !$("msg").value) $("msg").value = back; else drafts[my] ||= back; err = whyFailed(e); }
     busy = null; button(); render(mode === my ? err : "");
   }
   function swap(m) { drafts[mode] = $("msg").value; mode = m; $("msg").value = drafts[m]; render(); }
@@ -1104,6 +1183,104 @@ let coachWith;
   $("rpClose").onclick = () => $("report").close();
   $("rpSave").onclick = () => { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([reportHtml], { type: "text/html" })); a.href = u; a.download = "strategy-memo.html"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   render();
+}
+
+/* ===================== Live partner ===================== */
+{
+  const START = ["My 12-branch gym chain is losing members to a budget rival. Should I cut prices?", "We're a ₹40 crore snack brand. Should we launch in the Gulf next year?", "A competitor has offered to buy my company. How do I think about it?"];
+  const PUSH = ["What am I missing?", "Argue the opposite case", "Show me the numbers", "What do I do on Monday?"];
+  const SAMPLE = { question: "How does a 40-shop coffee chain get back to $12M profit in a year?", answer: "Keep the delivery app, but stop giving away a quarter of every order.", confidence: "medium", branches: [{ t: "Delivery commission took the margin", s: "holds", why: "It's $3.4M of the $4.0M fall" }, { t: "Fewer people visit the shops", s: "testing", why: "Need visits per shop, before and after the app" }, { t: "Rents rose", s: "out", why: "Only $0.2M of it" }], need: ["How many app customers used to walk in"], next: [{ what: "Test commission-free pickup in five shops", who: "Operations head", when: "week 2" }] };
+  const chat = []; let pad = null, fixed = null, busy = null, call = false, rec = null, quiet = 0, said = 0, pending = 0, gen = 0, keep = [];
+  const say = t => { $("pStat").textContent = t; }, SR = () => window.SpeechRecognition || window.webkitSpeechRecognition, list = x => Array.isArray(x) ? x : [], str = (x, n) => typeof x === "string" ? x.trim().slice(0, n) : "";
+
+  // The reply ends with a ```board block for the pad. Hide it, even while only part of it has arrived.
+  const spoken = t => t.replace(/```\s*board[\s\S]*$/, "").replace(/\n\s*`{1,3}\s*(?:b(?:o(?:a(?:rd?)?)?)?)?$/, "").trim();
+  function readPad(t) {
+    const m = t.match(/```\s*board\s*([\s\S]*?)(?:```|$)/); if (!m) return null; let d; try { d = JSON.parse(m[1]); } catch { return null; } if (!d || typeof d !== "object") return null;
+    const p = { question: str(d.question, 240), answer: str(d.answer, 300), confidence: ["low", "medium", "high"].includes(d.confidence) ? d.confidence : "", branches: list(d.branches).slice(0, 6).map(b => ({ t: str(b?.t, 90), s: ["holds", "out"].includes(b?.s) ? b.s : "testing", why: str(b?.why, 160) })).filter(b => b.t), need: list(d.need).slice(0, 4).map(x => str(x, 160)).filter(Boolean), next: list(d.next).slice(0, 5).map(x => ({ what: str(x?.what, 160), who: str(x?.who, 60), when: str(x?.when, 60) })).filter(x => x.what) };
+    return p.question || p.answer || p.branches.length ? p : null;
+  }
+  const MARK = { testing: "Testing", holds: "Holds up", out: "Ruled out" };
+  function drawPad(old) {
+    const p = pad || SAMPLE, was = new Map((old?.branches || []).map(b => [b.t, b.s + b.why]));
+    $("pad").innerHTML = `<h2>${pad ? "The pad" : "The pad, with an example"}</h2>` + (p.question ? `<div><h3>The question</h3><p>${esc(p.question)}</p></div>` : "") + (p.answer ? `<div class="ans">${esc(p.answer)}${p.confidence ? `<span>Confidence: ${p.confidence}</span>` : ""}</div>` : "")
+      + (p.branches.length ? `<div><h3>What we're testing</h3><ul class="bs">${p.branches.map(b => `<li class="${b.s}"><b><em>${esc(b.t)}</em><i>${MARK[b.s]}</i></b>${b.why ? `<span>${esc(b.why)}</span>` : ""}</li>`).join("")}</ul></div>` : "")
+      + (p.need.length ? `<div><h3>Still need to know</h3><ul>${p.need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "")
+      + (p.next.length ? `<div><h3>Next steps</h3><ul>${p.next.map(x => `<li>${esc(x.what)}${x.who || x.when ? ` (${esc([x.who, x.when].filter(Boolean).join(", "))})` : ""}</li>`).join("")}</ul></div>` : "")
+      + (pad ? `<div class="row"><button class="btn go" type="button" id="pMemo">Turn this into a memo</button></div>` : "");
+    if (!pad) return; $("pMemo").onclick = memo;
+    if (old?.answer !== p.answer) rise($("pad").querySelector(".ans")); let n = 0; // only what changed moves
+    $("pad").querySelectorAll(".bs li").forEach((li, i) => { const b = p.branches[i]; if (was.get(b.t) !== b.s + b.why) rise(li, 60 * ++n); });
+  }
+  function memo() {
+    const lines = chat.map(m => (m.role === "user" ? "Me: " : "Partner: ") + (m.role === "user" ? m.text : spoken(m.text))).join("\n\n");
+    endCall(); coachWith("memo", `Write the strategy memo for this decision. Use what was settled below and label anything assumed.\n\nQuestion: ${pad.question}\nAnswer so far: ${pad.answer} (confidence: ${pad.confidence || "not stated"})\nTested: ${pad.branches.map(b => `${b.t}: ${MARK[b.s].toLowerCase()}. ${b.why}`).join(" | ")}\nStill unknown: ${pad.need.join("; ") || "nothing listed"}\nNext steps: ${pad.next.map(x => [x.what, x.who, x.when].filter(Boolean).join(", ")).join("; ") || "none yet"}\n\nThe conversation:\n${lines}`);
+  }
+
+  function bubble(m) {
+    const d = document.createElement("div"); d.className = "msg" + (m.role === "user" ? " user" : ""); if (m.role === "user") { d.textContent = m.text; return d; }
+    d.innerHTML = md(spoken(m.text) || "I've updated the pad."); if (m.sources?.length) d.append(lookedUp(m.sources)); if (m.note) d.insertAdjacentHTML("beforeend", `<p><b>${esc(m.note)}</b></p>`); return d;
+  }
+  const chipRow = (items, act) => { const r = document.createElement("div"); r.className = "row"; for (const t of items) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => act(t); r.append(b); } return r; };
+  function render(err) {
+    const log = $("pLog"); log.innerHTML = "";
+    if (!chat.length && !busy) { const d = document.createElement("div"); d.className = "msg note"; d.innerHTML = "<h3>What are you trying to decide?</h3><p>Say what the business does, what's changed and what you're leaning towards. Rough numbers help. Or start from one of these:</p>"; d.append(chipRow(START, t => { $("pMsg").value = t; $("pMsg").focus(); })); log.append(d); }
+    chat.forEach(m => log.append(bubble(m)));
+    if (busy) { const d = document.createElement("div"); d.className = "msg"; d.id = "pLive"; log.append(d); live(); }
+    else if (chat.length && !err) { const d = document.createElement("div"); d.className = "msg note"; d.append(chipRow(PUSH, t => { if (!busy) send(t); })); log.append(d); }
+    if (err) { const d = document.createElement("div"); d.className = "msg err"; d.setAttribute("role", "alert"); d.textContent = err; log.append(d); }
+    log.scrollTop = chat.length || err || busy ? log.scrollHeight : 0; buttons();
+  }
+  function live() {
+    const d = $("pLive"); if (!d || !busy) return; const log = $("pLog"), low = log.scrollHeight - log.scrollTop - log.clientHeight < 80, now = /```\s*board/.test(busy.text) ? "Updating the pad" : busy.searching ? "Looking it up" : busy.text ? "" : "Thinking";
+    d.innerHTML = md(spoken(busy.text)) + `<p><span class="dots"><i></i><i></i><i></i></span>${now}</p>`; if (low) log.scrollTop = log.scrollHeight;
+  }
+  const buttons = () => { $("pSend").textContent = busy ? "Stop" : call && pending ? "Interrupt" : "Send"; $("pTalk").textContent = call ? "End call" : "Talk"; $("pTalk").classList.toggle("on", call); };
+
+  /* ---------- voice, using the browser's own speech features ---------- */
+  function hush() { gen++; pending = 0; keep = []; window.speechSynthesis?.cancel(); }
+  function feed(text, last) { // reads out each sentence as soon as it's complete
+    if (!call || !window.speechSynthesis) return; const rest = text.slice(said), m = last ? [rest] : rest.match(/^[\s\S]*[.!?](?=\s)|^[\s\S]*\n/); if (!m || !m[0]) return; said += m[0].length;
+    const plain = m[0].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`#|>]/g, "").replace(/^\s*[-•]\s+/gm, "");
+    for (const t of plain.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x))) { const u = new SpeechSynthesisUtterance(t), g = gen; u.lang = /^en/i.test(navigator.language) ? navigator.language : "en-GB"; u.onend = u.onerror = () => { if (g !== gen) return; pending--; buttons(); turnOver(); }; keep.push(u); pending++; speechSynthesis.speak(u); }
+    say("The partner is speaking. Press Interrupt to cut in."); buttons();
+  }
+  function turnOver() { if (call && !busy && !pending) listen(); }
+  function listen() {
+    if (!call || rec) return; const r = rec = new (SR())(), before = $("pMsg").value.trim(); r.lang = /^en/i.test(navigator.language) ? navigator.language : "en-GB"; r.interimResults = true; let heard = "", stopped = "";
+    r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(" ").replace(/\s+/g, " ").trim(); $("pMsg").value = [before, heard].filter(Boolean).join(" "); };
+    r.onerror = e => { stopped = { "not-allowed": "The microphone is blocked. Allow it for this page in your browser, or type instead.", "service-not-allowed": "This browser doesn't allow speech here. Type instead.", "audio-capture": "No microphone was found. Type instead.", network: "Your browser couldn't reach its speech service. Type instead." }[e.error] || ""; };
+    r.onend = () => { if (rec !== r) return; rec = null; if (!call) return; if (stopped) endCall(stopped); else if (heard) { quiet = 0; send(); } else if (++quiet > 2) endCall("I couldn't hear anything, so the call has ended. Press Talk to start again."); else listen(); };
+    say("Listening. Pause when you've finished and it'll be sent."); try { r.start(); } catch { rec = null; endCall("The microphone couldn't start. Type instead."); }
+  }
+  function endCall(why = "") { const r = rec, was = call; call = false; rec = null; quiet = 0; r?.abort(); if (was) { hush(); say(why); } buttons(); }
+  $("pTalk").hidden = !SR();
+  $("pTalk").onclick = () => { if (call) return endCall("Call ended."); if (!$("pKey").value.trim()) return needKey(); call = true; quiet = 0; hush(); buttons(); if (busy) { said = spoken(busy.text).length; say("The partner is thinking."); } else listen(); };
+
+  function needKey() { endCall(); render("Add your Claude API key first. The box is just below."); $("pKey").focus(); }
+  async function send(quick) {
+    if (busy) { busy.ctl.abort(); return; }
+    const key = $("pKey").value.trim(), text = quick || $("pMsg").value.trim(); if (!key) return needKey(); if (!text) { $("pMsg").focus(); return; }
+    if (rec) { const r = rec; rec = null; r.abort(); } hush(); said = 0;
+    // The brief and tools stay the same for a whole conversation, because Claude checks that its history hasn't changed.
+    fixed ||= { system: `${SYSTEM_PROMPTS.partner}\n\nToday is ${new Date().toISOString().slice(0, 10)}.`, ...($("pWeb").checked && { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }] }) };
+    const turn = { role: "user", text, content: text }; chat.push(turn); if (!quick) $("pMsg").value = ""; const mine = busy = { text: "", searching: false, ctl: new AbortController() }; let err = ""; say(call ? "The partner is thinking." : ""); render();
+    try {
+      const r = await talk({ model: $("pModel").value, max_tokens: 16000, stream: true, output_config: { effort: "medium" }, cache_control: { type: "ephemeral" }, fallbacks: "default", ...fixed }, chat.flatMap(m => m.turns || [{ role: m.role, content: m.content }]), key, mine.ctl.signal, (t, s) => { mine.text += t; mine.searching = s; feed(spoken(mine.text)); if (!mine.q) { mine.q = true; requestAnimationFrame(() => { mine.q = false; if (busy === mine) live(); }); } }, "server-side-fallback-2026-07-01");
+      chat.push(r); const next = readPad(r.text); if (next) { const old = pad; pad = next; drawPad(old); }
+    } catch (e) { chat.splice(chat.indexOf(turn), 1); if (!chat.length) fixed = null; if (!quick && !$("pMsg").value) $("pMsg").value = text; err = quick && e.name === "AbortError" ? "Stopped." : whyFailed(e); }
+    busy = null; if (err) endCall(); else feed(spoken(chat.at(-1).text), true); render(err); turnOver();
+  }
+  $("pSay").onsubmit = e => { e.preventDefault(); if (!busy && call && pending && !$("pMsg").value.trim()) { hush(); buttons(); turnOver(); } else send(); };
+  $("pMsg").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } };
+  $("pNew").onclick = () => { if (busy || (chat.length && !confirm("Clear this conversation and start a new problem?"))) return; endCall(); chat.length = 0; pad = fixed = null; $("pMsg").value = ""; say(""); drawPad(); render(); $("pMsg").focus(); };
+
+  // One key for the whole page
+  const same = (a, b) => { $(a).addEventListener("input", () => { $(b).value = $(a).value; }); }; same("pKey", "apiKey"); same("apiKey", "pKey"); $("pKey").value = $("apiKey").value;
+  $("pSave").onclick = () => { $("kSave").click(); $("pNote").textContent = $("kMsg").textContent; };
+  $("kForget").addEventListener("click", () => { $("pKey").value = ""; });
+  addEventListener("pagehide", () => endCall());
+  drawPad(); render();
 }
 </script>
 </body>
