@@ -141,7 +141,8 @@ const CASES = [
   { k: 4, s: "IIM Ahmedabad", v: "SG0hCdhlRPE", q: "Decide if Britain's leading dating app should launch in India.", b: ["Single people online", "Who'd pay, and how much", "Two strong rivals", "Safety and local habits"], f: "Do we want users first or profit first, and by when?" },
   { k: 7, s: "IIM Ahmedabad", v: "1VGgELR9odM", q: "More people died in a country this year than last, everywhere at once. Find out why.", b: ["Illness, accident or violence", "Which cause changed most", "What changed on the ground"], f: "Did the way deaths are counted change too?" },
   { k: 4, s: "IIM Lucknow", v: "poGxvmEJD4A", q: "Decide if a mid-price Indian carmaker should start selling electric cars.", b: ["Size of the market in our price range", "Batteries and suppliers", "Sales it takes from our petrol cars", "Build or partner"], f: "What do our loyal customers buy if we don't offer one?" },
-  { k: 3, s: "ISB", v: "WNK-Em4b2Bc", q: "A news stand sells out on some days and throws papers away on others. How many should it order?", b: ["How demand varies", "Cost of a missed sale", "Cost of an unsold paper"], f: "What does the supplier refund for unsold papers?" }
+  { k: 3, s: "ISB", v: "WNK-Em4b2Bc", q: "A news stand sells out on some days and throws papers away on others. How many should it order?", b: ["How demand varies", "Cost of a missed sale", "Cost of an unsold paper"], f: "What does the supplier refund for unsold papers?" },
+  { k: 5, s: "IIM Lucknow", v: "WaYgX-5BE_E", q: "A European whisky maker already sells in India. Should it buy a low-price beer brand based in Goa?", b: ["Why beer, and why this brand", "Profit and spare brewing capacity", "What the two can really share", "Price, against building or partnering"], f: "Is the aim to sell beer across India, or to earn more in Goa?" }
 ];
 
 const INDUSTRIES = [
