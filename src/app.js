@@ -490,7 +490,7 @@ let coachWith;
 
 /* ===================== Live partner ===================== */
 {
-  const START = ["My 12-branch gym chain is losing members to a budget rival. Should I cut prices?", "We're a ₹40 crore snack brand. Should we launch in the Gulf next year?", "A competitor has offered to buy my company. How do I think about it?"];
+  const START = ["My gym chain is losing members to a budget rival. Cut prices?", "Should our ₹40 crore snack brand launch in the Gulf?", "A competitor wants to buy my company. Should I sell?"];
   const PUSH = ["What am I missing?", "Argue the opposite case", "Show me the numbers", "What do I do on Monday?"];
   const SAMPLE = { question: "How does a 40-shop coffee chain get back to $12M profit in a year?", answer: "Keep the delivery app, but stop giving away a quarter of every order.", confidence: "medium", branches: [{ t: "Delivery commission took the margin", s: "holds", why: "It's $3.4M of the $4.0M fall" }, { t: "Fewer people visit the shops", s: "testing", why: "Need visits per shop, before and after the app" }, { t: "Rents rose", s: "out", why: "Only $0.2M of it" }], need: ["How many app customers used to walk in"], next: [{ what: "Test commission-free pickup in five shops", who: "Operations head", when: "week 2" }] };
   const chat = []; let pad = null, fixed = null, busy = null, call = false, rec = null, quiet = 0, said = 0, pending = 0, gen = 0, keep = [];
@@ -503,11 +503,11 @@ let coachWith;
     const p = { question: str(d.question, 240), answer: str(d.answer, 300), confidence: ["low", "medium", "high"].includes(d.confidence) ? d.confidence : "", branches: list(d.branches).slice(0, 6).map(b => ({ t: str(b?.t, 90), s: ["holds", "out"].includes(b?.s) ? b.s : "testing", why: str(b?.why, 160) })).filter(b => b.t), need: list(d.need).slice(0, 4).map(x => str(x, 160)).filter(Boolean), next: list(d.next).slice(0, 5).map(x => ({ what: str(x?.what, 160), who: str(x?.who, 60), when: str(x?.when, 60) })).filter(x => x.what) };
     return p.question || p.answer || p.branches.length ? p : null;
   }
-  const MARK = { testing: "Testing", holds: "Holds up", out: "Ruled out" };
+  const MARK = { testing: "Testing", holds: "Holds up", out: "Ruled out" }, SIGN = { testing: "M8 7.5a4.5 4.5 0 1 0 .01 0", holds: "M2.5 12.5l4 4 7-9", out: "M3.5 7.5l9 9M12.5 7.5l-9 9" };
   function drawPad(old) {
     const p = pad || SAMPLE, was = new Map((old?.branches || []).map(b => [b.t, b.s + b.why]));
     $("pad").innerHTML = `<h2>${pad ? "The pad" : "The pad, with an example"}</h2>` + (p.question ? `<div><h3>The question</h3><p>${esc(p.question)}</p></div>` : "") + (p.answer ? `<div class="ans">${esc(p.answer)}${p.confidence ? `<span>Confidence: ${p.confidence}</span>` : ""}</div>` : "")
-      + (p.branches.length ? `<div><h3>What we're testing</h3><ul class="bs">${p.branches.map(b => `<li class="${b.s}"><b><em>${esc(b.t)}</em><i>${MARK[b.s]}</i></b>${b.why ? `<span>${esc(b.why)}</span>` : ""}</li>`).join("")}</ul></div>` : "")
+      + (p.branches.length ? `<div><h3>What we're testing</h3><ul class="bs">${p.branches.map(b => `<li class="${b.s}"><svg viewBox="0 0 16 24" aria-hidden="true"><path d="${SIGN[b.s]}"/></svg><em>${esc(b.t)}</em><i>${MARK[b.s]}</i>${b.why ? `<span>${esc(b.why)}</span>` : ""}</li>`).join("")}</ul></div>` : "")
       + (p.need.length ? `<div><h3>Still need to know</h3><ul>${p.need.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "")
       + (p.next.length ? `<div><h3>Next steps</h3><ul>${p.next.map(x => `<li>${esc(x.what)}${x.who || x.when ? ` (${esc([x.who, x.when].filter(Boolean).join(", "))})` : ""}</li>`).join("")}</ul></div>` : "")
       + (pad ? `<div class="row"><button class="btn go" type="button" id="pMemo">Turn this into a memo</button></div>` : "");
@@ -527,7 +527,7 @@ let coachWith;
   const chipRow = (items, act) => { const r = document.createElement("div"); r.className = "row"; for (const t of items) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => act(t); r.append(b); } return r; };
   function render(err) {
     const log = $("pLog"); log.innerHTML = "";
-    if (!chat.length && !busy) { const d = document.createElement("div"); d.className = "msg note"; d.innerHTML = "<h3>What are you trying to decide?</h3><p>Say what the business does, what's changed and what you're leaning towards. Rough numbers help. Or start from one of these:</p>"; d.append(chipRow(START, t => { $("pMsg").value = t; $("pMsg").focus(); })); log.append(d); }
+    if (!chat.length && !busy) { const d = document.createElement("div"); d.className = "msg note intro"; d.innerHTML = "<h3>What are you trying to decide?</h3><p>Say what the business does, what's changed and what you're leaning towards. Rough numbers help. Or start from one of these:</p>"; const r = chipRow(START, t => { $("pMsg").value = t; $("pMsg").focus(); }); r.className = "starts"; d.append(r); log.append(d); }
     chat.forEach(m => log.append(bubble(m)));
     if (busy) { const d = document.createElement("div"); d.className = "msg"; d.id = "pLive"; log.append(d); live(); }
     else if (chat.length && !err) { const d = document.createElement("div"); d.className = "msg note"; d.append(chipRow(PUSH, t => { if (!busy) send(t); })); log.append(d); }
@@ -538,7 +538,7 @@ let coachWith;
     const d = $("pLive"); if (!d || !busy) return; const log = $("pLog"), low = log.scrollHeight - log.scrollTop - log.clientHeight < 80, now = /```\s*board/.test(busy.text) ? "Updating the pad" : busy.searching ? "Looking it up" : busy.text ? "" : "Thinking";
     d.innerHTML = md(spoken(busy.text)) + `<p><span class="dots"><i></i><i></i><i></i></span>${now}</p>`; if (low) log.scrollTop = log.scrollHeight;
   }
-  const buttons = () => { $("pSend").textContent = busy ? "Stop" : call && pending ? "Interrupt" : "Send"; $("pTalk").textContent = call ? "End call" : "Talk"; $("pTalk").classList.toggle("on", call); };
+  const buttons = () => { $("pSend").textContent = busy ? "Stop" : call && pending ? "Interrupt" : "Send"; $("pTalk").textContent = call ? "End call" : "Talk"; $("pTalk").classList.toggle("on", call); $("pNew").hidden = !chat.length || !!busy; };
 
   /* ---------- voice, using the browser's own speech features ---------- */
   function hush() { gen++; pending = 0; keep = []; window.speechSynthesis?.cancel(); }

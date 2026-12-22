@@ -25,6 +25,7 @@ A legal pad on an interviewer's desk. Yellow paper, blue ink, a red margin line 
 ## Learned
 Newest first. One line each: date, what was learned, the source, and whether it was used.
 
+- 2026-12-22. On ruled paper, give every line of text the same height as the rules, or the lines cut through the words. Marks on the page (a tick, a cross, an open circle) read better than boxes on a pad. Found with the design-studio skill. Used on the partner's pad.
 - 2026-12-22. Set the keyboard outline colour by the surface it's drawn on, not the section around it. A white box in a dark section needs the blue outline. Found by measuring every control. Used through `--ring`.
 - 2026-12-22. Balance line breaks only on short text such as headings and questions, because browsers stop balancing after a few lines. Use `pretty` for paragraphs. From a search summary of Chrome and MDN guidance. Used in headings, questions, briefing and lessons.
 - 2026-12-22. Measure where boxes will end up, not where they are mid-animation, or the connecting lines miss them. Found in testing. Used in the issue tree.
