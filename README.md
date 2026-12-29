@@ -4,7 +4,7 @@ A one-page site for practising consulting cases. The page is a single `index.htm
 
 ## What's on the page
 
-- **Live partner.** Bring a real business problem and talk it through, by voice or by typing. An AI partner asks the hard questions, gives an early answer and keeps a pad beside the chat with the question, the answer so far, the issue tree, what's missing and next steps. Turn it into a memo when you're done. Needs your own Claude API key.
+- **Live partner.** Bring a real business problem and talk it through, by voice or by typing. An AI partner asks the hard questions, gives an early answer and keeps a pad beside the chat with the question, the answer so far, the issue tree, what's missing and next steps. Turn it into a memo when you're done. Free on claude.ai, or with your own Claude API key anywhere else.
 - **Issue trees.** Six common problems. Click a cause to confirm it or rule it out, and the page tells you what to test next.
 - **News.** Five to eight real business stories a day: profits up and down, new businesses, deals, the economy and new thinking. Each has a source, a lesson and a case question.
 - **Lessons.** One new skill a day from case coaches, business schools and NPTEL lectures. Answer the question first, then compare.
@@ -23,6 +23,11 @@ Everything except the partner and the coach works offline. Animation turns off i
 Open `index.html` in a browser, or put it on any static host.
 
 ## Using the partner and the coach
+
+There are two ways to run the same page:
+
+- **Free, on claude.ai.** Publish `index.html` as a Claude artifact with the `sample` (web search on) and `downloads` capabilities, then share it from its page on claude.ai. Each visitor signs in and uses their own Claude account and limits, so nobody needs a key and the owner isn't charged. Typing only, no voice.
+- **Anywhere else, with a key.** Each person uses their own Claude API key, as below.
 
 1. Get a Claude API key at [console.anthropic.com](https://console.anthropic.com/).
 2. Paste it into the key box. It's only saved if you press **Remember key**, and then only in that browser.

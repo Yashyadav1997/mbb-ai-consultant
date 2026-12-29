@@ -4,17 +4,18 @@
 <main>
 <section class="band dark" id="partner"><div class="in">
   <div class="top"><h1>Bring your hardest business decision to a senior partner</h1>
-  <p>Talk or type. An AI partner challenges your thinking and works out the answer on the pad as you go.</p></div>
+  <p><span class="k">Talk or type. </span>An AI partner challenges your thinking and works out the answer on the pad as you go.</p></div>
   <div class="desk">
     <div class="chat talk"><div id="pLog" role="log" aria-label="Conversation with the partner" tabindex="0"></div>
       <form class="say" id="pSay"><textarea id="pMsg" rows="2" aria-label="Your message to the partner" placeholder="Describe the decision you face"></textarea><button class="btn" type="button" id="pTalk" hidden>Talk</button><button class="btn go" id="pSend">Send</button></form>
       <div class="foot"><p class="small" id="pStat" role="status"></p><button type="button" id="pNew" hidden>New problem</button></div></div>
     <aside class="pad" id="pad" aria-label="The partner's pad"></aside>
     <div class="setup">
-      <div class="keyrow"><label for="pKey">Claude API key<input type="password" id="pKey" autocomplete="off" placeholder="sk-ant-…"></label><button class="btn" type="button" id="pSave">Remember key</button></div>
-      <label for="pModel">Model<select id="pModel"><option value="claude-opus-5-6">Claude Opus 5.6 (strongest)</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6 (costs half as much)</option></select></label>
-      <label class="ck"><input type="checkbox" id="pWeb" checked><span>Let it look up current facts. Searches cost extra.</span></label>
-      <p id="pNote" role="status">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. It goes straight from this browser to Anthropic, who charge you for what you use. The partner is software, not a person, and isn't connected to McKinsey or any other firm.</p>
+      <div class="keyrow k"><label for="pKey">Claude API key<input type="password" id="pKey" autocomplete="off" placeholder="sk-ant-…"></label><button class="btn" type="button" id="pSave">Remember key</button></div>
+      <label class="k" for="pModel">Model<select id="pModel"><option value="claude-opus-5-6">Claude Opus 5.6 (strongest)</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6 (costs half as much)</option></select></label>
+      <label class="ck"><input type="checkbox" id="pWeb" checked><span class="k">Let it look up current facts. Searches cost extra.</span><span class="f">Let it look up current facts. Slower, and uses more of your Claude limit.</span></label>
+      <p class="f">No key needed. The partner runs on your own Claude account, and Claude asks you to allow it the first time. Each question counts towards your own Claude limit. The partner is software, not a person, and isn't connected to McKinsey or any other firm.</p>
+      <p class="k" id="pNote" role="status">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. It goes straight from this browser to Anthropic, who charge you for what you use. The partner is software, not a person, and isn't connected to McKinsey or any other firm.</p>
     </div>
   </div>
 </div></section>
@@ -98,13 +99,14 @@
 
 <section class="band dark" id="coach"><div class="in">
   <h2>Practise with an AI coach</h2>
-  <p class="lead">It runs on Claude with your own API key. The key and your messages go from this browser straight to Anthropic, and there's no server in between. Anthropic charges your account for what you use.</p>
+  <p class="lead f">No key needed. It runs on your own Claude account, and each question counts towards your own Claude limit.</p>
+  <p class="lead k">It runs on Claude with your own API key. The key and your messages go from this browser straight to Anthropic, and there's no server in between. Anthropic charges your account for what you use.</p>
   <div class="coach"><div class="modes" id="modes">
-    <label for="apiKey">Claude API key<input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…"></label>
-    <div class="row"><button class="btn" id="kSave" style="color:var(--ink)">Remember key</button><button class="btn" id="kForget" style="color:var(--ink)">Forget</button></div>
-    <p class="small" style="color:#c3c7d6" id="kMsg" aria-live="polite">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
-    <label for="model">Model<select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (balanced)</option><option value="claude-opus-5-5">Claude Opus 5.5 (strongest, costs more)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option></select></label>
-    <label class="ck"><input type="checkbox" id="web" checked><span>Let it search the web for current facts. Searches cost extra.</span></label></div>
+    <label class="k" for="apiKey">Claude API key<input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…"></label>
+    <div class="row k"><button class="btn" id="kSave" style="color:var(--ink)">Remember key</button><button class="btn" id="kForget" style="color:var(--ink)">Forget</button></div>
+    <p class="small k" style="color:#c3c7d6" id="kMsg" aria-live="polite">Get a key at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+    <label class="k" for="model">Model<select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (balanced)</option><option value="claude-opus-5-5">Claude Opus 5.5 (strongest, costs more)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option></select></label>
+    <label class="ck"><input type="checkbox" id="web" checked><span class="k">Let it search the web for current facts. Searches cost extra.</span><span class="f">Let it search the web for current facts. Slower, and uses more of your Claude limit.</span></label></div>
     <div class="chat"><div id="log" aria-live="polite"></div><form class="say" id="say"><textarea id="msg" aria-label="Message" rows="2"></textarea><button class="btn go" id="send">Send</button></form></div></div>
 </div></section>
 

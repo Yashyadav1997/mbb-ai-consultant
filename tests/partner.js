@@ -43,7 +43,7 @@ window.T3 = (async () => {
 
   // memo and new problem
   $("pMemo").click(); ok("memo handed over", document.querySelector(".m[aria-pressed=true]").dataset.m === "memo" && $("msg").value.includes("Should we cut prices?") && $("msg").value.includes("Me: Gym problem") && !$("msg").value.includes("```")); $("msg").value = "";
-  const C0 = window.confirm; window.confirm = () => false; $("pNew").click(); ok("keeps the chat if you say no", log().includes("Gym problem")); window.confirm = () => true; $("pNew").click(); ok("new problem button only when there is one", $("pNew").hidden); ok("new problem clears everything", !log().includes("Gym problem") && pad().includes("with an example")); window.confirm = C0;
+  $("pNew").click(); ok("asks before clearing", $("pNew").textContent === "Clear this conversation?" && log().includes("Gym problem")); $("pNew").click(); ok("new problem button only when there is one", $("pNew").hidden && $("pNew").textContent === "New problem"); ok("new problem clears everything", !log().includes("Gym problem") && pad().includes("with an example"));
   plan = [reply(msg("Fresh."))]; await type("new"); ok("new problem uses new settings", calls.at(-1).b.messages.length === 1 && !calls.at(-1).b.tools); ok("fits the screen", document.documentElement.scrollWidth <= innerWidth && $("pLog").scrollWidth <= $("pLog").clientWidth + 1 && $("pad").scrollWidth <= $("pad").clientWidth + 1);
   window.fetch = F0; return R.filter(x => x.startsWith("FAIL")).concat(R.length + " checks, " + R.filter(x => x.startsWith("ok")).length + " passed");
 })();

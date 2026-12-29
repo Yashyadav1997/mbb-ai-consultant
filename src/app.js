@@ -391,6 +391,24 @@ const SYSTEM_PROMPTS = {
 };
 
 /* ===================== Talking to Claude ===================== */
+// Two ways in. On claude.ai the page asks through the visitor's own Claude account, with no key. Anywhere else it uses their API key.
+const FREE = typeof window.claude?.use === "function", viaClaude = FREE ? window.claude.use("sample").catch(() => null) : null;
+if (FREE) { document.body.classList.add("free"); $("web").checked = $("pWeb").checked = false; }
+const NOT_FREE = { not_granted: "You haven't allowed this page to use Claude. Reload the page and choose to allow it when Claude asks.", session_expired: "Sign in to Claude again, then try once more.", refused: "Claude declined to answer that. Try rewording it.", prompt_too_large: "This conversation has got too long. Start a new one.", empty_completion: "Claude sent back an empty answer. Try rewording it.", upstream_error: "Claude couldn't finish that. Try again in a moment." };
+async function talkFree(base, history, signal, onText) {
+  const sample = await viaClaude; if (!sample) throw new Error("Claude isn't available here. Open this page on claude.ai and sign in with a free account.");
+  const words = m => typeof m.content === "string" ? m.content : m.content.filter(b => b.type === "text").map(b => b.text).join(""), turns = history.map(m => ({ role: m.role, content: words(m) }));
+  const size = t => new TextEncoder().encode(t).length, brief = { role: "user", content: base.system }; let room = 240000 - size(base.system) - turns.reduce((n, t) => n + size(t.content), 0); // oldest turns go first if it gets too long
+  while (room < 0 && turns.length > 1) room += size(turns.shift().content);
+  const search = !!base.tools && !!(await sample.limits().catch(() => null))?.webSearch; if (signal.aborted) throw new DOMException("Stopped", "AbortError");
+  try {
+    const r = await sample([brief, ...turns], { cache: false, signal, onText: ({ delta }) => onText(delta, false), ...(search && { webSearch: true }) });
+    return { role: "assistant", text: r.text, turns: [{ role: "assistant", content: [{ type: "text", text: r.text }] }], sources: (r.sources || []).filter(x => /^https?:\/\//i.test(x?.url || "")).map(x => ({ url: x.url, title: x.title })), note: r.truncated ? "This answer hit the length limit." : "" };
+  } catch (e) {
+    if (e?.code === "cancelled") throw new DOMException("Stopped", "AbortError");
+    throw new Error(e?.code === "rate_limited" ? (e.reason === "usage_limit" ? "You've reached your Claude usage limit for now. Try again later." : "That's too many questions at once. Wait a minute and try again.") : NOT_FREE[e?.code] || (/^(sampling_disabled|not_declared|capability_)/.test(e?.code) ? "Claude isn't available for your account on this page." : NOT_FREE.upstream_error));
+  }
+}
 const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
 function md(raw) { // small Markdown renderer. Everything is escaped first.
   const out = []; let list = "", para = [], table = [];
@@ -422,6 +440,7 @@ async function ask(body, key, signal, onText, beta) {
 }
 // One full answer. A long search can pause the turn, so it's sent back unchanged to carry on.
 async function talk(base, history, key, signal, onText, beta) {
+  if (FREE) return talkFree(base, history, signal, onText);
   const turns = []; let r;
   for (let i = 0; i < 6; i++) { r = await ask({ ...base, messages: [...history, ...turns] }, key, signal, onText, beta); turns.push({ role: "assistant", content: r.blocks }); if (r.stop !== "pause_turn") break; }
   if (r.stop === "refusal") throw new Error("Claude declined to answer that. Try rewording it.");
@@ -464,7 +483,7 @@ let coachWith;
   async function send() {
     if (busy) { busy.ctl.abort(); return; }
     const key = $("apiKey").value.trim(), text = $("msg").value.trim() || M[mode][3];
-    if (!key) { render("Add your Claude API key first. It's the box beside this chat."); $("apiKey").focus(); return; }
+    if (!FREE && !key) { render("Add your Claude API key first. It's the box beside this chat."); $("apiKey").focus(); return; }
     if (!text) { render("Describe the business problem first."); return; }
     const my = mode, turn = { role: "user", text, content: text }; chats[my].push(turn); $("msg").value = drafts[my] = "";
     busy = { mode: my, text: "", searching: false, ctl: new AbortController() }; button(); render(); let err = "";
@@ -484,7 +503,14 @@ let coachWith;
   $("kForget").onclick = () => { store.del("mbb_api_key"); $("apiKey").value = ""; $("kMsg").textContent = "Key removed from this browser."; };
   $("apiKey").value = store.get("mbb_api_key") || "";
   $("rpClose").onclick = () => $("report").close();
-  $("rpSave").onclick = () => { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([reportHtml], { type: "text/html" })); a.href = u; a.download = "strategy-memo.html"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+  $("rpSave").onclick = async () => {
+    if (FREE) { // downloads go through claude.ai, and only for some visitors. The rest copy the text.
+      const dl = await window.claude.use("downloads").catch(() => null); try { if (dl) { await dl.save({ filename: "strategy-memo.html", data: reportHtml }); return; } } catch { return; }
+      const d = new DOMParser().parseFromString(reportHtml, "text/html"); d.querySelectorAll("style,script,svg").forEach(e => e.remove()); d.querySelectorAll("h1,h2,h3,h4,p,li,tr,dt,dd,section").forEach(e => e.append("\n"));
+      try { await navigator.clipboard.writeText(d.body.textContent.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim()); $("rpSave").textContent = "Copied as text"; } catch { $("rpSave").textContent = "Couldn't copy"; } return;
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([reportHtml], { type: "text/html" })); a.href = u; a.download = "strategy-memo.html"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  };
   render();
 }
 
@@ -557,13 +583,13 @@ let coachWith;
     say("Listening. Pause when you've finished and it'll be sent."); try { r.start(); } catch { rec = null; endCall("The microphone couldn't start. Type instead."); }
   }
   function endCall(why = "") { const r = rec, was = call; call = false; rec = null; quiet = 0; r?.abort(); if (was) { hush(); say(why); } buttons(); }
-  $("pTalk").hidden = !SR();
+  $("pTalk").hidden = FREE || !SR(); // claude.ai doesn't give outside visitors a microphone
   $("pTalk").onclick = () => { if (call) return endCall("Call ended."); if (!$("pKey").value.trim()) return needKey(); call = true; quiet = 0; hush(); buttons(); if (busy) { said = spoken(busy.text).length; say("The partner is thinking."); } else listen(); };
 
   function needKey() { endCall(); render("Add your Claude API key first. The box is just below."); $("pKey").focus(); }
   async function send(quick) {
     if (busy) { busy.ctl.abort(); return; }
-    const key = $("pKey").value.trim(), text = quick || $("pMsg").value.trim(); if (!key) return needKey(); if (!text) { $("pMsg").focus(); return; }
+    const key = $("pKey").value.trim(), text = quick || $("pMsg").value.trim(); if (!FREE && !key) return needKey(); if (!text) { $("pMsg").focus(); return; }
     if (rec) { const r = rec; rec = null; r.abort(); } hush(); said = 0;
     // The brief and tools stay the same for a whole conversation, because Claude checks that its history hasn't changed.
     fixed ||= { system: `${SYSTEM_PROMPTS.partner}\n\nToday is ${new Date().toISOString().slice(0, 10)}.`, ...($("pWeb").checked && { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }] }) };
@@ -576,7 +602,11 @@ let coachWith;
   }
   $("pSay").onsubmit = e => { e.preventDefault(); if (!busy && call && pending && !$("pMsg").value.trim()) { hush(); buttons(); turnOver(); } else send(); };
   $("pMsg").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } };
-  $("pNew").onclick = () => { if (busy || (chat.length && !confirm("Clear this conversation and start a new problem?"))) return; endCall(); chat.length = 0; pad = fixed = null; $("pMsg").value = ""; say(""); drawPad(); render(); $("pMsg").focus(); };
+  let sure = 0; const unsure = () => { clearTimeout(sure); sure = 0; $("pNew").textContent = "New problem"; };
+  $("pNew").onclick = () => { // asks once more in place, because claude.ai blocks pop-up questions
+    if (busy) return; if (chat.length && !sure) { $("pNew").textContent = "Clear this conversation?"; sure = setTimeout(unsure, 5000); return; }
+    unsure(); endCall(); chat.length = 0; pad = fixed = null; $("pMsg").value = ""; say(""); drawPad(); render(); $("pMsg").focus();
+  };
 
   // One key for the whole page
   const same = (a, b) => { $(a).addEventListener("input", () => { $(b).value = $(a).value; }); }; same("pKey", "apiKey"); same("apiKey", "pKey"); $("pKey").value = $("apiKey").value;
@@ -584,4 +614,6 @@ let coachWith;
   $("kForget").addEventListener("click", () => { $("pKey").value = ""; });
   addEventListener("pagehide", () => endCall());
   drawPad(); render();
+  // On claude.ai a new version reloads the page, so carry the conversation over
+  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ chat, pad, fixed, draft: $("pMsg").value })); hot?.ready?.(d => { if (!d || !Array.isArray(d.chat) || chat.length || busy) return; chat.push(...d.chat); pad = d.pad || null; fixed = d.fixed || null; if (!$("pMsg").value) $("pMsg").value = d.draft || ""; drawPad(); render(); });
 }

@@ -2,6 +2,8 @@
 --font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+/* k: only with your own key. f: only on claude.ai, where no key is needed */
+.free .k,body:not(.free) .f{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:52px}
 body{margin:0;background:var(--white);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
