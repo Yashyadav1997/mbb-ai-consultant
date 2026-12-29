@@ -1,6 +1,13 @@
 {
   "lessons": [
     {
+      "date": "2026-12-29", "k": "Business sense", "t": "Count what you give up",
+      "q": "A school owns a spare field. It could build a sports hall for $900,000 that earns $120,000 a year, or sell the field for $1.5 million. What do you tell it?",
+      "a": "Building uses $900,000 and gives up $1.5 million, so it really ties up $2.4 million to earn $120,000. That's 5% a year. If the school can earn more than that elsewhere and won't need the field, sell. I'd also price a third choice: rent it out and decide later.",
+      "w": "Land you already own isn't free, because you could sell it. Put every choice side by side, including selling and waiting, before you work out the profit on one. A project can make money and still be the worst option.",
+      "v": { "id": "fGI6I3WfSV8", "t": "McKinsey Golf Course Case Interview | Sell or Invest?", "by": "Kashish Malhotra", "d": "2026-12-05" }
+    },
+    {
       "date": "2026-12-22", "k": "Numbers", "t": "Keep the unit on every number",
       "q": "A clinic sees 40 patients a day at $50 each, 25 days a month. It costs $480,000 a year to run. Is it making money?",
       "a": "Forty patients at $50 is $2,000 a day. Over 25 days that's $50,000 a month, or $600,000 a year. Take off $480,000 a year in costs and the profit is $120,000 a year, a 20% margin.",

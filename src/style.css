@@ -102,7 +102,7 @@ button.nd:hover{background:#f3f5ff}
 .pick button[aria-pressed=true]{background:var(--ink);color:#fff;padding-left:14px;border-color:var(--ink)}
 .kind{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:3px}
 .kind svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.kind.k-rise{color:var(--pen)}.kind.k-fall{color:var(--red)}[aria-pressed=true] .kind{color:#fff}
+.kind.k-rise{color:var(--pen)}.kind.k-fall{color:#bf2932}[aria-pressed=true] .kind{color:#fff}
 .read{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:24px;display:grid;gap:14px;position:sticky;top:76px}
 .read h3{font-size:clamp(22px,2.3vw,29px);line-height:1.18}
 .read .so{background:var(--pad);border-radius:var(--r);padding:14px 18px}
@@ -270,4 +270,6 @@ dialog[open]{display:grid;grid-template-rows:auto 1fr}dialog header{display:flex
 .modes{grid-template-columns:minmax(0,1fr)}.msg{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Contrast themes drop background colours, so mark the chosen button and fill the bars in the theme's own colours */
+@media(forced-colors:active){[aria-pressed=true],.steps button[aria-current]{forced-color-adjust:none;background:Highlight!important;border-color:Highlight!important}[aria-pressed=true],[aria-pressed=true] *,.steps button[aria-current]{color:HighlightText!important}.track{border:1px solid CanvasText}.track i,#ink{forced-color-adjust:none;background:Highlight!important}}
 @media print{.nav,.coach,.clock{display:none}}

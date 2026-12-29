@@ -1,6 +1,41 @@
 {
   "days": [
     {
+      "date": "2026-12-29",
+      "items": [
+        { "k": "rise", "t": "Nidec lifts its profit forecast by a quarter, but its auditor hasn't signed off",
+          "w": "The Japanese motor maker now expects an operating profit of ¥250 billion for the year to March 2027, up from ¥200 billion. It points to stronger business, fewer one-off costs and demand from AI and data centres. The auditor gave no conclusion on its half-year report because an accounting investigation is still open.",
+          "so": "Split a better forecast into parts that will repeat and parts that won't. Lower one-off costs help once. Then ask who has checked the numbers.",
+          "q": "A supplier's profit forecast jumps 25%, but its accounts are under review. You rely on it for a key part. What do you do?",
+          "f": ["Profit tree", "3Cs"], "s": { "n": "Investing.com on Yahoo Finance", "u": "https://finance.yahoo.com/markets/stocks/articles/nidec-shares-climb-stronger-outlook-054908002.html", "d": "2026-12-17" } },
+        { "k": "fall", "t": "Colruyt warns on full-year profit despite a strong first half",
+          "w": "The Belgian grocer expects full-year operating profit to fall 5% to 10%. First-half operating profit rose 15.5% to €241 million, helped by one-off gains. Food prices are barely rising or even falling, while energy, transport and wages cost more, and Belgian wages follow inflation automatically.",
+          "so": "When costs rise with inflation and prices don't, margin shrinks even if customers stay. Take out one-off gains before you call a half-year strong.",
+          "q": "A supermarket's wages rise with inflation, but its shelf prices are flat. Where can it find the margin?",
+          "f": ["Profit tree", "Value chain"], "s": { "n": "Investing.com on Yahoo Finance", "u": "https://finance.yahoo.com/markets/stocks/articles/colruyt-shares-sink-issuing-profit-093952003.html", "d": "2026-12-16" } },
+        { "k": "deal", "t": "Royal Challengers Bengaluru's ₹16,660 crore sale wins final cricket board approval",
+          "w": "Aditya Birla Group, The Times of India Group, Bolt Ventures and Blackstone are buying all of the company from Diageo's United Spirits. The deal covers the men's and women's teams. The report calls it the highest value ever put on an IPL franchise.",
+          "so": "The seller makes drinks, and the buyers include a media group and an investment firm. The same asset can be worth more to an owner who can do more with it.",
+          "q": "You've just bought a cricket franchise at a record price. Which income could you grow without help from the league?",
+          "f": ["Deal screen", "Ansoff matrix"], "s": { "n": "Zee News", "u": "https://english.zeenews.com/sports/cricket/article-bcci-approves-historic-rs-16660-crore-takeover-of-royal-challengers-bengaluru-by-aditya-birla-group-led-consortium-3165150", "d": "2026-12-18" } },
+        { "k": "launch", "t": "Hair care brand Traya raises ₹500 crore to open more centres and go abroad",
+          "w": "Verlinvest is the only investor in the round. Just 30% is new money for the company, and 70% buys shares from existing holders. Traya has 42 centres in India and plans more, along with a research facility and a move into other countries.",
+          "so": "A ₹500 crore round here means about ₹150 crore to spend. Check how much reaches the company before you judge what it can afford.",
+          "q": "An online health brand has ₹150 crore. Should it open more centres at home or launch in a second country?",
+          "f": ["Ansoff matrix", "Break-even"], "s": { "n": "Storyboard18", "u": "https://www.storyboard18.com/brand-marketing/traya-raises-500-crore-in-series-c-funding-led-by-verlinvest-ws-l-117269.htm", "d": "2026-12-22" } },
+        { "k": "economy", "t": "Japan raises interest rates to 1.5%, the highest since 1995",
+          "w": "The Bank of Japan's board voted 7 to 2 to go up from 1.25%, its third rise since June. It is worried about inflation from a weak yen, dear oil and heavy AI spending. Core inflation was 2.6% in November. The economy shrank at a yearly pace of 0.8% from July to September.",
+          "so": "A plan built on almost free borrowing needs a second look. List which loans reset, when they do, and what each quarter point costs.",
+          "q": "A Japanese hotel group borrowed heavily when rates were near zero. What should it check first?",
+          "f": ["Break-even", "Profit tree"], "s": { "n": "Al Jazeera", "u": "https://www.aljazeera.com/economy/2026/12/18/japan-hikes-interest-rates-to-highest-level-since-1995", "d": "2026-12-18" } },
+        { "k": "idea", "t": "The right kind of doubt can make advice more convincing",
+          "w": "Researchers studied 4.7 million Amazon reviews and ran experiments. Personal wording such as “I think” did better than impersonal wording such as “it feels like”. Likely words such as “probably” did better than “possibly”. The gains were small, about a third of a point on a seven-point scale.",
+          "so": "If you aren't certain, say so as your own view and say how likely it is. “I think this will probably work” beats “this could possibly work”.",
+          "q": "Your analysis points to closing a factory, but one key number is a guess. How do you word the recommendation?",
+          "f": ["Impact and effort grid"], "s": { "n": "Harvard Business School Working Knowledge", "u": "https://library.hbs.edu/working-knowledge/want-to-sound-more-convincing-admit-that-youre-not-sure", "d": "2026-12-04" } }
+      ]
+    },
+    {
       "date": "2026-12-22",
       "items": [
         { "k": "fall", "t": "General Mills' operating profit fell 21% while earnings per share doubled",

@@ -25,6 +25,7 @@ A legal pad on an interviewer's desk. Yellow paper, blue ink, a red margin line 
 ## Learned
 Newest first. One line each: date, what was learned, the source, and whether it was used.
 
+- 2026-12-29. Contrast themes in Windows remove background colours, so a choice shown only by a filled button disappears. Repeat it in the theme's own highlight colour, and do the same for bars. From a search summary of MDN and Firefox guidance, then tested in Chrome. Used on every chosen button, the bars and the menu marker.
 - 2026-12-22. On ruled paper, give every line of text the same height as the rules, or the lines cut through the words. Marks on the page (a tick, a cross, an open circle) read better than boxes on a pad. Found with the design-studio skill. Used on the partner's pad.
 - 2026-12-22. Set the keyboard outline colour by the surface it's drawn on, not the section around it. A white box in a dark section needs the blue outline. Found by measuring every control. Used through `--ring`.
 - 2026-12-22. Balance line breaks only on short text such as headings and questions, because browsers stop balancing after a few lines. Use `pretty` for paragraphs. From a search summary of Chrome and MDN guidance. Used in headings, questions, briefing and lessons.
